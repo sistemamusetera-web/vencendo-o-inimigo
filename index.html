@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vencendo o Inimigo — Sua Jornada de Saúde</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root {
+    --mint: #5DC5B5;
+    --mint-light: #8ED8CC;
+    --mint-dark: #3A9F91;
+    --purple: #9B7EC8;
+    --purple-light: #C4A8E8;
+    --blue: #5B8ED6;
+    --blue-light: #8AB4E8;
+    --salmon: #F28080;
+    --orange: #F5A623;
+    --peach: #F2A68C;
+    --bg: #F5F7FA;
+    --white: #FFFFFF;
+    --dark: #2D3748;
+    --gray: #718096;
+    --gray-light: #EDF2F7;
+    --card-shadow: 0 8px 32px rgba(93,197,181,0.13);
+    --radius: 24px;
+    --radius-sm: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== SPLASH ===== */
+  #splash {
+    background: linear-gradient(160deg, var(--mint) 0%, var(--blue) 100%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+  }
+  #splash .logo-area { text-align: center; animation: bounceIn .8s ease; }
+  .mascot-big { font-size: 90px; filter: drop-shadow(0 8px 24px rgba(0,0,0,0.18)); animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  @keyframes bounceIn { 0%{opacity:0;transform:scale(.5)} 80%{transform:scale(1.08)} 100%{opacity:1;transform:scale(1)} }
+  #splash h1 { font-size: 2.6rem; font-weight: 900; color: white; letter-spacing: -1px; }
+  #splash p { color: rgba(255,255,255,.85); font-size: 1.1rem; font-weight: 600; }
+  .btn-splash {
+    background: white; color: var(--mint-dark); border: none;
+    padding: 16px 52px; border-radius: 50px; font-size: 1.15rem;
+    font-weight: 800; cursor: pointer; font-family: 'Nunito', sans-serif;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18); transition: transform .2s, box-shadow .2s;
+    margin-top: 12px;
+  }
+  .btn-splash:hover { transform: scale(1.05); box-shadow: 0 12px 32px rgba(0,0,0,0.22); }
+  .btn-login { background: transparent; color: white; border: 2px solid rgba(255,255,255,.6); margin-top: 0; }
+  .btn-login:hover { background: rgba(255,255,255,.15); }
+
+  /* ===== WIZARD ===== */
+  #wizard {
+    background: linear-gradient(160deg, var(--purple) 0%, var(--blue) 100%);
+    align-items: center; justify-content: center; padding: 24px;
+  }
+  .wizard-card {
+    background: white; border-radius: var(--radius); padding: 36px 32px;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.18);
+    animation: slideUp .5s ease;
+  }
+  @keyframes slideUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+  .wizard-step { display: none; }
+  .wizard-step.active { display: block; }
+  .wizard-header { text-align: center; margin-bottom: 28px; }
+  .wizard-mascot { font-size: 54px; animation: float 3s ease-in-out infinite; }
+  .wizard-header h2 { font-size: 1.5rem; font-weight: 900; color: var(--dark); margin-top: 10px; }
+  .wizard-header p { color: var(--gray); font-size: .95rem; margin-top: 4px; }
+  .progress-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gray-light); transition: background .3s, transform .3s; }
+  .dot.active { background: var(--mint); transform: scale(1.3); }
+  .dot.done { background: var(--mint-light); }
+  .input-group { margin-bottom: 18px; }
+  .input-group label { display: block; font-weight: 700; color: var(--dark); margin-bottom: 8px; font-size: .95rem; }
+  .input-group input, .input-group select {
+    width: 100%; padding: 14px 18px; border: 2px solid var(--gray-light);
+    border-radius: var(--radius-sm); font-size: 1rem; font-family: 'Nunito', sans-serif;
+    color: var(--dark); background: var(--bg); outline: none;
+    transition: border-color .2s;
+  }
+  .input-group input:focus, .input-group select:focus { border-color: var(--mint); }
+  .btn-primary {
+    width: 100%; padding: 16px; background: var(--mint);
+    color: white; border: none; border-radius: 50px;
+    font-size: 1.1rem; font-weight: 800; cursor: pointer;
+    font-family: 'Nunito', sans-serif; transition: background .2s, transform .2s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover { background: var(--mint-dark); transform: scale(1.02); }
+  .btn-secondary {
+    width: 100%; padding: 14px; background: transparent;
+    color: var(--gray); border: 2px solid var(--gray-light); border-radius: 50px;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    font-family: 'Nunito', sans-serif; transition: all .2s; margin-top: 10px;
+  }
+  .btn-secondary:hover { border-color: var(--mint); color: var(--mint); }
+  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .choice-btn {
+    padding: 16px 12px; border-radius: var(--radius-sm);
+    border: 2px solid var(--gray-light); background: white;
+    cursor: pointer; text-align: center; transition: all .2s;
+    font-family: 'Nunito', sans-serif; font-weight: 700; color: var(--dark); font-size: .95rem;
+  }
+  .choice-btn .emoji { font-size: 28px; display: block; margin-bottom: 6px; }
+  .choice-btn:hover, .choice-btn.selected { border-color: var(--mint); background: rgba(93,197,181,.08); color: var(--mint-dark); }
+
+  /* ===== MAIN APP ===== */
+  #app { background: var(--bg); flex-direction: column; }
+
+  /* TOP BAR */
+  .topbar {
+    background: linear-gradient(135deg, var(--mint) 0%, var(--blue) 100%);
+    padding: 20px 20px 60px; position: relative; overflow: hidden;
+  }
+  .topbar::before {
+    content: ''; position: absolute; bottom: -30px; left: -20px; right: -20px;
+    height: 60px; background: var(--bg); border-radius: 50%;
+  }
+  .topbar-inner { max-width: 500px; margin: 0 auto; }
+  .topbar-row { display: flex; justify-content: space-between; align-items: center; }
+  .greeting { color: white; }
+  .greeting span { font-size: .9rem; font-weight: 600; opacity: .85; }
+  .greeting h2 { font-size: 1.4rem; font-weight: 900; }
+  .avatar-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,.3); border: 2px solid rgba(255,255,255,.5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; cursor: pointer;
+  }
+  .points-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .badge-points {
+    background: rgba(255,255,255,.25); backdrop-filter: blur(8px);
+    border-radius: 50px; padding: 8px 16px; display: flex; align-items: center; gap: 8px;
+    color: white; font-weight: 800; font-size: .95rem;
+  }
+  .badge-points .icon { font-size: 18px; }
+  .level-badge {
+    background: var(--orange); color: white;
+    border-radius: 50px; padding: 6px 14px;
+    font-weight: 800; font-size: .85rem;
+  }
+
+  /* WEIGHT HERO CARD */
+  .hero-card {
+    background: white; border-radius: var(--radius); margin: -20px 16px 0;
+    padding: 24px; box-shadow: var(--card-shadow); position: relative; z-index: 2;
+    max-width: 468px; margin-left: auto; margin-right: auto;
+  }
+  .hero-card .row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .weight-now { }
+  .weight-now .label { font-size: .85rem; color: var(--gray); font-weight: 600; }
+  .weight-now .value { font-size: 3.2rem; font-weight: 900; color: var(--dark); line-height: 1; }
+  .weight-now .unit { font-size: 1.2rem; color: var(--gray); font-weight: 600; }
+  .weight-diff-badge {
+    padding: 8px 14px; border-radius: 50px; font-weight: 800; font-size: .9rem;
+    background: rgba(93,197,181,.12); color: var(--mint-dark);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .weight-diff-badge.bad { background: rgba(242,128,128,.12); color: var(--salmon); }
+  .progress-section { margin-top: 18px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: .85rem; font-weight: 700; color: var(--gray); margin-bottom: 8px; }
+  .progress-bar { background: var(--gray-light); border-radius: 50px; height: 12px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; border-radius: 50px;
+    background: linear-gradient(90deg, var(--mint), var(--blue));
+    transition: width 1s ease;
+  }
+  .meta-row { display: flex; gap: 16px; margin-top: 16px; }
+  .meta-item { flex: 1; text-align: center; background: var(--bg); border-radius: var(--radius-sm); padding: 12px 8px; }
+  .meta-item .m-icon { font-size: 22px; }
+  .meta-item .m-val { font-size: 1.05rem; font-weight: 800; color: var(--dark); }
+  .meta-item .m-lbl { font-size: .75rem; color: var(--gray); font-weight: 600; }
+
+  /* CONTENT */
+  .content { padding: 20px 16px; max-width: 500px; margin: 0 auto; width: 100%; }
+  .section-title { font-size: 1.1rem; font-weight: 900; color: var(--dark); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+  /* REGISTER TODAY */
+  .register-card {
+    background: linear-gradient(135deg, var(--purple) 0%, var(--blue-light) 100%);
+    border-radius: var(--radius); padding: 22px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 16px; cursor: pointer;
+    transition: transform .2s; box-shadow: var(--card-shadow);
+  }
+  .register-card:hover { transform: scale(1.02); }
+  .register-card .mascot { font-size: 52px; }
+  .register-card .text h3 { color: white; font-size: 1.1rem; font-weight: 900; }
+  .register-card .text p { color: rgba(255,255,255,.8); font-size: .88rem; margin-top: 2px; }
+
+  /* TABS */
+  .tabs { display: flex; background: white; border-radius: 50px; padding: 4px; margin-bottom: 18px; box-shadow: var(--card-shadow); }
+  .tab {
+    flex: 1; padding: 10px; border-radius: 50px; border: none;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .9rem;
+    cursor: pointer; background: transparent; color: var(--gray); transition: all .2s;
+  }
+  .tab.active { background: var(--mint); color: white; box-shadow: 0 4px 12px rgba(93,197,181,.35); }
+
+  /* CHART */
+  .chart-card { background: white; border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--card-shadow); }
+  .chart-card canvas { max-height: 220px; }
+
+  /* STREAK */
+  .streak-card {
+    background: linear-gradient(135deg, var(--orange) 0%, var(--salmon) 100%);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+    box-shadow: var(--card-shadow); display: flex; align-items: center; gap: 16px;
+  }
+  .streak-card .icon { font-size: 44px; }
+  .streak-card h3 { color: white; font-size: 1.15rem; font-weight: 900; }
+  .streak-card p { color: rgba(255,255,255,.85); font-size: .88rem; }
+  .streak-card .streak-num { font-size: 2.4rem; font-weight: 900; color: white; line-height: 1; }
+
+  /* AI INSIGHT */
+  .ai-card { background: white; border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--card-shadow); border-left: 4px solid var(--mint); }
+  .ai-card .ai-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .ai-badge { background: var(--mint); color: white; border-radius: 50px; padding: 4px 12px; font-size: .78rem; font-weight: 800; }
+  .ai-card p { color: var(--gray); font-size: .93rem; line-height: 1.6; }
+  .ai-tip { background: rgba(93,197,181,.08); border-radius: var(--radius-sm); padding: 12px; margin-top: 10px; }
+  .ai-tip p { color: var(--mint-dark); font-weight: 700; font-size: .9rem; }
+
+  /* HISTORY LIST */
+  .history-item {
+    background: white; border-radius: var(--radius-sm); padding: 14px 18px;
+    display: flex; align-items: center; gap: 14px; margin-bottom: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+  }
+  .history-item .date-badge { background: var(--gray-light); border-radius: 12px; padding: 8px 12px; text-align: center; min-width: 52px; }
+  .history-item .date-badge .day { font-size: .75rem; color: var(--gray); font-weight: 700; text-transform: uppercase; }
+  .history-item .date-badge .num { font-size: 1.3rem; font-weight: 900; color: var(--dark); line-height: 1; }
+  .history-item .weight-val { font-size: 1.4rem; font-weight: 900; color: var(--dark); flex: 1; }
+  .history-item .weight-val span { font-size: .8rem; color: var(--gray); font-weight: 600; }
+  .delta { padding: 4px 12px; border-radius: 50px; font-weight: 800; font-size: .82rem; }
+  .delta.good { background: rgba(93,197,181,.12); color: var(--mint-dark); }
+  .delta.bad { background: rgba(242,128,128,.12); color: var(--salmon); }
+  .delta.neutral { background: var(--gray-light); color: var(--gray); }
+
+  /* GAMIFICATION */
+  .achievements-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .achievement {
+    background: white; border-radius: var(--radius-sm); padding: 16px 10px;
+    text-align: center; box-shadow: var(--card-shadow); transition: transform .2s;
+  }
+  .achievement:hover { transform: translateY(-4px); }
+  .achievement .ach-icon { font-size: 32px; margin-bottom: 6px; }
+  .achievement .ach-name { font-size: .78rem; font-weight: 700; color: var(--dark); }
+  .achievement .ach-pts { font-size: .72rem; color: var(--mint); font-weight: 800; }
+  .achievement.locked { opacity: .4; filter: grayscale(1); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: white; display: flex; justify-content: space-around; align-items: center;
+    padding: 10px 0 18px; box-shadow: 0 -4px 20px rgba(0,0,0,.08);
+    z-index: 100;
+  }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    background: none; border: none; cursor: pointer; font-family: 'Nunito', sans-serif;
+    color: var(--gray); font-size: .73rem; font-weight: 700; transition: color .2s;
+    padding: 6px 20px;
+  }
+  .nav-btn .nav-icon { font-size: 24px; transition: transform .2s; }
+  .nav-btn.active { color: var(--mint); }
+  .nav-btn.active .nav-icon { transform: scale(1.15); }
+  .center-btn {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--salmon), var(--orange));
+    border: none; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; font-size: 28px;
+    box-shadow: 0 6px 20px rgba(242,128,128,.45); transition: transform .2s;
+    margin-bottom: 8px;
+  }
+  .center-btn:hover { transform: scale(1.1); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    display: none; align-items: flex-end; justify-content: center; z-index: 200;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white; border-radius: 32px 32px 0 0; padding: 28px 24px 40px;
+    width: 100%; max-width: 500px; animation: slideUp .35s ease;
+  }
+  .modal-handle { width: 40px; height: 5px; background: var(--gray-light); border-radius: 50px; margin: 0 auto 24px; }
+  .modal h3 { font-size: 1.3rem; font-weight: 900; margin-bottom: 20px; text-align: center; }
+  .big-input {
+    width: 100%; text-align: center; font-size: 3rem; font-weight: 900;
+    border: none; background: var(--bg); border-radius: var(--radius); padding: 20px;
+    color: var(--dark); font-family: 'Nunito', sans-serif; outline: none;
+    margin-bottom: 16px;
+  }
+  .quick-btns { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .quick-btn {
+    padding: 8px 16px; border-radius: 50px; border: 2px solid var(--gray-light);
+    background: white; font-family: 'Nunito', sans-serif; font-weight: 700;
+    font-size: .88rem; color: var(--gray); cursor: pointer; transition: all .2s;
+  }
+  .quick-btn:hover { border-color: var(--mint); color: var(--mint); }
+  .mood-row { display: flex; justify-content: center; gap: 16px; margin-bottom: 20px; }
+  .mood-btn { font-size: 32px; cursor: pointer; transition: transform .2s; opacity: .5; }
+  .mood-btn.selected, .mood-btn:hover { transform: scale(1.3); opacity: 1; }
+
+  /* TABS CONTENT */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: white; border-radius: var(--radius-sm); padding: 18px; box-shadow: var(--card-shadow); }
+  .stat-card .s-icon { font-size: 26px; margin-bottom: 8px; }
+  .stat-card .s-val { font-size: 1.5rem; font-weight: 900; color: var(--dark); }
+  .stat-card .s-lbl { font-size: .8rem; color: var(--gray); font-weight: 600; }
+  .stat-card.accent { background: linear-gradient(135deg, var(--mint), var(--blue)); }
+  .stat-card.accent .s-val, .stat-card.accent .s-lbl { color: white; }
+
+  /* NOTIFICATION */
+  .notif {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-80px);
+    background: white; border-radius: 50px; padding: 14px 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.18); display: flex; align-items: center; gap: 12px;
+    font-weight: 800; font-size: .95rem; z-index: 999; transition: transform .4s ease;
+    white-space: nowrap;
+  }
+  .notif.show { transform: translateX(-50%) translateY(0); }
+  .notif .n-icon { font-size: 24px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-light); border-radius: 50px; }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed; width: 10px; height: 10px; pointer-events: none;
+    animation: confettiFall 2.5s ease-in forwards; z-index: 9999;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .pb-24 { padding-bottom: 100px; }
+
+  /* ===== SHARE MODAL ===== */
+  .share-card {
+    background: linear-gradient(135deg, var(--mint) 0%, var(--blue) 100%);
+    border-radius: var(--radius); padding: 22px; margin-bottom: 18px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .share-card::before {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px; background: rgba(255,255,255,.1);
+    border-radius: 50%;
+  }
+  .share-card .share-text {
+    color: white; font-size: 1rem; font-weight: 700;
+    line-height: 1.6; white-space: pre-wrap; text-align: left;
+  }
+  .share-network-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .share-net-btn {
+    padding: 13px 10px; border-radius: var(--radius-sm); border: none;
+    cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 800;
+    font-size: .9rem; display: flex; align-items: center; justify-content: center;
+    gap: 8px; transition: transform .15s, box-shadow .15s; color: white;
+  }
+  .share-net-btn:hover { transform: scale(1.04); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .share-net-btn.whatsapp { background: #25D366; }
+  .share-net-btn.instagram { background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); }
+  .share-net-btn.twitter  { background: #1DA1F2; }
+  .share-net-btn.facebook { background: #1877F2; }
+  .share-net-btn.copy     { background: var(--purple); grid-column: 1 / -1; }
+  .share-ai-badge {
+    background: var(--mint); color: white; border-radius: 50px;
+    padding: 4px 12px; font-size: .75rem; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 5px; margin-bottom: 12px;
+  }
+  .share-loading { text-align: center; padding: 24px 0; }
+  .share-loading .spinner {
+    width: 40px; height: 40px; border: 4px solid var(--gray-light);
+    border-top-color: var(--mint); border-radius: 50%;
+    animation: spin .8s linear infinite; margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .weight-loss-big {
+    font-size: 3rem; font-weight: 900; color: var(--mint-dark);
+    text-align: center; line-height: 1;
+  }
+  .emoji-burst { font-size: 2.2rem; text-align: center; margin: 8px 0; letter-spacing: 4px; }
+  .google-divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 8px 0; color: var(--gray); font-size: .85rem; font-weight: 600;
+  }
+  .google-divider::before, .google-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--gray-light);
+  }
+  .btn-google {
+    width: 100%; padding: 14px 20px;
+    background: white; border: 2px solid var(--gray-light);
+    border-radius: 50px; display: flex; align-items: center; justify-content: center;
+    gap: 12px; cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 1rem; color: var(--dark);
+    transition: all .2s; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .btn-google:hover { border-color: #4285F4; box-shadow: 0 4px 16px rgba(66,133,244,.18); transform: scale(1.02); }
+  .btn-google svg { flex-shrink: 0; }
+  .google-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    object-fit: cover; border: 2px solid rgba(255,255,255,.5);
+  }
+
+  /* CONFIG MODAL */
+  .config-step { display: none; }
+  .config-step.active { display: block; }
+  .info-box {
+    background: rgba(66,133,244,.08); border-radius: var(--radius-sm);
+    padding: 14px; border-left: 3px solid #4285F4; margin-bottom: 16px;
+  }
+  .info-box p { color: #1a56db; font-size: .88rem; font-weight: 600; line-height: 1.5; }
+  .code-box {
+    background: var(--dark); color: #a8ff78; border-radius: var(--radius-sm);
+    padding: 12px 16px; font-family: monospace; font-size: .82rem;
+    word-break: break-all; margin-bottom: 12px; line-height: 1.6;
+  }
+
+  #splash .logo-area > div:first-child { animation: epicReveal 1s ease both; }
+  @keyframes epicReveal { from{opacity:0;transform:scale(.85) translateY(16px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  @keyframes twinkle { from{opacity:.2;transform:scale(.6)} to{opacity:1;transform:scale(1.3)} }
+  @media (max-width: 360px) { #splash .logo-area svg { max-width: 280px; } }
+
+  @media (min-width: 500px) {
+    .bottom-nav { left: 50%; right: auto; transform: translateX(-50%); width: 500px; border-radius: 20px 20px 0 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">
+  <span class="n-icon">🎉</span>
+  <span id="notifMsg">+5 Pontos de Guerreiro!</span>
+</div>
+
+<!-- SCREEN: SPLASH -->
+<div class="screen active" id="splash">
+  <div class="logo-area">
+
+    <!-- ARTE: GUERREIRO VENCENDO O INIMIGO -->
+    <div style="width:100%;max-width:340px;margin:0 auto 6px;">
+      <svg viewBox="0 0 340 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Céu dramático -->
+          <radialGradient id="sky" cx="50%" cy="60%" r="70%">
+            <stop offset="0%" stop-color="#1a0533"/>
+            <stop offset="60%" stop-color="#0d0220"/>
+            <stop offset="100%" stop-color="#000010"/>
+          </radialGradient>
+          <!-- Brilho épico central -->
+          <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FF8C00" stop-opacity="0.9"/>
+            <stop offset="50%" stop-color="#FF4500" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#FF4500" stop-opacity="0"/>
+          </radialGradient>
+          <!-- Brilho verde saúde -->
+          <radialGradient id="healthglow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#00FF88" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#00FF88" stop-opacity="0"/>
+          </radialGradient>
+          <!-- Pele guerreiro -->
+          <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F4C08A"/>
+            <stop offset="100%" stop-color="#D4824A"/>
+          </linearGradient>
+          <!-- Armadura -->
+          <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#5DC5B5"/>
+            <stop offset="50%" stop-color="#3A9F91"/>
+            <stop offset="100%" stop-color="#1E5F58"/>
+          </linearGradient>
+          <!-- Brilho armadura -->
+          <linearGradient id="armorshine" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#A0FFE8"/>
+            <stop offset="100%" stop-color="#5DC5B5"/>
+          </linearGradient>
+          <!-- Monstro gordo/inimigo -->
+          <radialGradient id="monster" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#6B3FA0"/>
+            <stop offset="60%" stop-color="#3D1A6E"/>
+            <stop offset="100%" stop-color="#1A0038"/>
+          </radialGradient>
+          <!-- Raio espada -->
+          <linearGradient id="sword" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="30%" stop-color="#A0FFE8"/>
+            <stop offset="100%" stop-color="#5DC5B5"/>
+          </linearGradient>
+          <!-- Chão -->
+          <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a0533"/>
+            <stop offset="100%" stop-color="#0a0118"/>
+          </linearGradient>
+          <filter id="blur2">
+            <feGaussianBlur stdDeviation="2"/>
+          </filter>
+          <filter id="blur4">
+            <feGaussianBlur stdDeviation="4"/>
+          </filter>
+          <filter id="blur8">
+            <feGaussianBlur stdDeviation="8"/>
+          </filter>
+        </defs>
+
+        <!-- === FUNDO === -->
+        <rect width="340" height="200" fill="url(#sky)"/>
+
+        <!-- Estrelas -->
+        <circle cx="30" cy="18" r="1" fill="white" opacity="0.8"/>
+        <circle cx="68" cy="10" r="0.8" fill="white" opacity="0.6"/>
+        <circle cx="110" cy="22" r="1.2" fill="white" opacity="0.9" style="animation:twinkle 2s infinite alternate"/>
+        <circle cx="220" cy="8" r="0.9" fill="white" opacity="0.7"/>
+        <circle cx="270" cy="20" r="1" fill="white" opacity="0.8"/>
+        <circle cx="310" cy="12" r="0.7" fill="white" opacity="0.5"/>
+        <circle cx="155" cy="6" r="1.1" fill="white" opacity="0.9" style="animation:twinkle 1.8s .5s infinite alternate"/>
+        <circle cx="295" cy="35" r="0.8" fill="white" opacity="0.6"/>
+        <circle cx="45" cy="40" r="0.7" fill="white" opacity="0.5"/>
+
+        <!-- Aura épica de fundo (batalha) -->
+        <ellipse cx="170" cy="130" rx="110" ry="70" fill="url(#glow)" filter="url(#blur8)" opacity="0.7"/>
+
+        <!-- Chão -->
+        <ellipse cx="170" cy="188" rx="150" ry="18" fill="url(#ground)"/>
+        <ellipse cx="170" cy="186" rx="140" ry="10" fill="#2a0850" opacity="0.6"/>
+
+        <!-- Sombra do confronto no chão -->
+        <ellipse cx="170" cy="187" rx="90" ry="8" fill="rgba(0,0,0,0.6)" filter="url(#blur4)"/>
+
+        <!-- === MONSTRO (inimigo = excesso de peso) — lado direito === -->
+        <!-- Sombra monstro -->
+        <ellipse cx="235" cy="186" rx="45" ry="8" fill="rgba(80,0,120,0.5)" filter="url(#blur2)"/>
+
+        <!-- Corpo do monstro: redondo e enorme -->
+        <ellipse cx="238" cy="145" rx="42" ry="48" fill="url(#monster)"/>
+        <!-- Barriga brilhante -->
+        <ellipse cx="232" cy="155" rx="26" ry="28" fill="#4A2080" opacity="0.5"/>
+        <!-- Brilho lateral monstro -->
+        <ellipse cx="218" cy="128" rx="14" ry="18" fill="rgba(140,80,220,0.3)"/>
+
+        <!-- Pernas monstro -->
+        <ellipse cx="218" cy="183" rx="16" ry="10" fill="#3D1A6E"/>
+        <ellipse cx="256" cy="183" rx="16" ry="10" fill="#3D1A6E"/>
+        <!-- Pés garras -->
+        <path d="M205,187 Q210,192 215,188 Q212,194 207,192Z" fill="#2A0F50"/>
+        <path d="M243,187 Q248,193 254,188 Q250,194 244,192Z" fill="#2A0F50"/>
+        <path d="M253,187 Q258,193 264,188 Q260,194 254,192Z" fill="#2A0F50"/>
+
+        <!-- Braços monstro levantados (assustado/derrotado) -->
+        <path d="M197,138 C188,125 178,118 172,108" stroke="#3D1A6E" stroke-width="18" stroke-linecap="round" fill="none"/>
+        <path d="M197,138 C188,125 178,118 172,108" stroke="#5A2A9A" stroke-width="12" stroke-linecap="round" fill="none"/>
+        <!-- Garra esquerda -->
+        <path d="M172,108 Q165,102 168,96 M172,108 Q162,105 163,98 M172,108 Q168,100 172,95" stroke="#3D1A6E" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+        <path d="M278,130 C286,118 292,110 296,100" stroke="#3D1A6E" stroke-width="16" stroke-linecap="round" fill="none"/>
+        <path d="M278,130 C286,118 292,110 296,100" stroke="#5A2A9A" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <!-- Garra direita -->
+        <path d="M296,100 Q302,93 300,87 M296,100 Q305,97 306,90 M296,100 Q302,103 306,97" stroke="#3D1A6E" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+        <!-- Pescoço monstro -->
+        <ellipse cx="238" cy="103" rx="18" ry="10" fill="#3D1A6E"/>
+
+        <!-- Cabeça monstro: assustado -->
+        <ellipse cx="238" cy="85" rx="28" ry="24" fill="url(#monster)"/>
+        <!-- Brilho cabeça monstro -->
+        <ellipse cx="228" cy="74" rx="12" ry="9" fill="rgba(140,80,220,0.35)"/>
+
+        <!-- Chifres monstro -->
+        <path d="M216,65 Q210,48 218,42 Q220,56 222,62Z" fill="#2A0F50"/>
+        <path d="M260,65 Q268,48 260,42 Q258,56 254,62Z" fill="#2A0F50"/>
+        <!-- Brilho chifres -->
+        <path d="M217,64 Q212,50 219,45" stroke="rgba(150,80,255,0.4)" stroke-width="2" fill="none"/>
+
+        <!-- Olhos monstro: apavorados / revirando -->
+        <ellipse cx="228" cy="82" rx="9" ry="10" fill="white"/>
+        <ellipse cx="248" cy="82" rx="9" ry="10" fill="white"/>
+        <ellipse cx="230" cy="80" rx="5.5" ry="6" fill="#CC0000"/>
+        <ellipse cx="250" cy="80" rx="5.5" ry="6" fill="#CC0000"/>
+        <ellipse cx="231" cy="78" rx="2" ry="2.5" fill="#1A0000"/>
+        <ellipse cx="251" cy="78" rx="2" ry="2.5" fill="#1A0000"/>
+        <!-- Brilho olhos -->
+        <ellipse cx="233" cy="77" rx="1.2" ry="1.2" fill="white"/>
+        <ellipse cx="253" cy="77" rx="1.2" ry="1.2" fill="white"/>
+
+        <!-- Suor/lágrimas de medo monstro -->
+        <path d="M220,95 Q218,102 222,106" stroke="#8844CC" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <path d="M258,93 Q260,100 256,105" stroke="#8844CC" stroke-width="1.5" fill="none" opacity="0.6"/>
+
+        <!-- Boca monstro: aberta assustada -->
+        <path d="M224,93 Q238,103 252,93" stroke="#1A0038" stroke-width="2" fill="#1A0038"/>
+        <path d="M226,94 Q238,100 250,94 Q248,98 238,99 Q228,98 226,94Z" fill="#3D0060"/>
+        <!-- Dentes -->
+        <path d="M229,94 L231,98 L234,94 M238,94 L238,99 M242,94 L244,98 L247,94" stroke="rgba(255,255,255,0.6)" stroke-width="1.2" fill="none"/>
+
+        <!-- Marcas de impacto/crack no monstro -->
+        <path d="M195,130 L205,122 L198,118 L210,108" stroke="#FFD700" stroke-width="1.5" fill="none" opacity="0.7"/>
+
+        <!-- Pontos de dano no monstro ★ -->
+        <text x="190" y="115" font-size="12" fill="#FFD700" opacity="0.9" style="animation:twinkle 0.8s infinite alternate">★</text>
+        <text x="272" y="118" font-size="9" fill="#FFD700" opacity="0.7" style="animation:twinkle 0.8s .3s infinite alternate">✦</text>
+
+        <!-- === GUERREIRO (herói magro/saudável) — lado esquerdo === -->
+        <!-- Aura saúde ao redor do guerreiro -->
+        <ellipse cx="110" cy="140" rx="50" ry="60" fill="url(#healthglow)" filter="url(#blur8)" opacity="0.6"/>
+
+        <!-- Sombra guerreiro -->
+        <ellipse cx="108" cy="186" rx="36" ry="7" fill="rgba(0,200,120,0.25)" filter="url(#blur2)"/>
+
+        <!-- Pernas guerreiro musculosas -->
+        <!-- Perna traseira -->
+        <path d="M100,162 C96,170 93,178 94,186" stroke="#2C5F9E" stroke-width="14" stroke-linecap="round" fill="none"/>
+        <path d="M100,162 C96,170 93,178 94,186" stroke="#4A90D9" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <!-- Perna dianteira (em passo à frente, dominante) -->
+        <path d="M116,160 C122,168 126,176 128,186" stroke="#2C5F9E" stroke-width="15" stroke-linecap="round" fill="none"/>
+        <path d="M116,160 C122,168 126,176 128,186" stroke="#4A90D9" stroke-width="11" stroke-linecap="round" fill="none"/>
+        <!-- Botas -->
+        <path d="M88,183 Q94,192 102,186 Q95,193 87,190Z" fill="#1A3A6E"/>
+        <path d="M122,183 Q130,190 136,184 Q130,194 122,191Z" fill="#1A3A6E"/>
+        <!-- Brilho botas -->
+        <path d="M89,184 Q93,189 99,185" stroke="rgba(100,160,255,0.5)" stroke-width="1.5" fill="none"/>
+        <path d="M124,184 Q128,189 133,185" stroke="rgba(100,160,255,0.5)" stroke-width="1.5" fill="none"/>
+
+        <!-- Capa/manto ao vento -->
+        <path d="M88,105 C70,115 55,130 52,155 C60,148 72,140 85,138 C80,128 82,115 88,105Z" fill="#1E5F58" opacity="0.85"/>
+        <path d="M88,105 C72,114 58,128 55,150 C63,144 74,137 86,136" stroke="#3A9F91" stroke-width="1.5" fill="none" opacity="0.6"/>
+
+        <!-- Torso do guerreiro: armadura triangular V -->
+        <path d="M88,108 C86,118 86,130 88,145 C90,152 96,158 108,160 C120,158 126,152 128,145 C130,130 130,118 128,108 C122,114 108,116 94,112Z" fill="url(#armor)"/>
+        <!-- Detalhes armadura: plaquinhas -->
+        <path d="M95,118 L121,118" stroke="url(#armorshine)" stroke-width="1.5" opacity="0.6"/>
+        <path d="M93,128 L123,128" stroke="url(#armorshine)" stroke-width="1.5" opacity="0.5"/>
+        <path d="M94,138 L122,138" stroke="url(#armorshine)" stroke-width="1.5" opacity="0.4"/>
+        <!-- Emblema no peito: raio/trovão -->
+        <path d="M112,120 L106,132 L110,132 L104,146 L114,130 L109,130Z" fill="#A0FFE8" opacity="0.9"/>
+        <!-- Brilho armadura esquerda -->
+        <ellipse cx="96" cy="122" rx="5" ry="10" fill="rgba(160,255,232,0.2)"/>
+
+        <!-- Ombros armadura -->
+        <ellipse cx="88" cy="115" rx="12" ry="9" fill="#3A9F91"/>
+        <ellipse cx="128" cy="115" rx="12" ry="9" fill="#3A9F91"/>
+        <ellipse cx="85" cy="111" rx="7" ry="4" fill="url(#armorshine)" opacity="0.5"/>
+        <ellipse cx="125" cy="111" rx="7" ry="4" fill="url(#armorshine)" opacity="0.5"/>
+
+        <!-- Braço esquerdo: segurado na cintura / pose dominante -->
+        <path d="M88,118 C80,128 76,138 78,148" stroke="url(#armor)" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <path d="M88,118 C80,128 76,138 78,148" stroke="url(#armorshine)" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.4"/>
+        <!-- Mão esquerda no quadril -->
+        <ellipse cx="78" cy="150" rx="8" ry="7" fill="url(#skin)"/>
+
+        <!-- Braço direito: erguido segurando espada -->
+        <path d="M128,112 C138,100 145,90 148,78" stroke="url(#armor)" stroke-width="14" stroke-linecap="round" fill="none"/>
+        <path d="M128,112 C138,100 145,90 148,78" stroke="url(#armorshine)" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.4"/>
+        <!-- Mão direita -->
+        <ellipse cx="150" cy="76" rx="8" ry="7" fill="url(#skin)" transform="rotate(-30,150,76)"/>
+
+        <!-- === ESPADA ÉPICA === -->
+        <!-- Brilho da espada -->
+        <ellipse cx="148" cy="50" rx="18" ry="55" fill="rgba(160,255,232,0.15)" filter="url(#blur4)" transform="rotate(-35,148,50)"/>
+        <!-- Guarda da espada (crossguard) -->
+        <rect x="140" y="68" width="24" height="6" rx="3" fill="#A0FFE8" transform="rotate(-35,152,71)"/>
+        <rect x="141" y="69" width="22" height="4" rx="2" fill="white" opacity="0.6" transform="rotate(-35,152,71)"/>
+        <!-- Lâmina -->
+        <path d="M152,72 L130,18 L148,24Z" fill="url(#sword)"/>
+        <path d="M152,72 L148,24 L154,26Z" fill="rgba(255,255,255,0.4)"/>
+        <!-- Reflexo lâmina -->
+        <path d="M140,44 L136,30" stroke="white" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+        <!-- Brilho ponta espada -->
+        <ellipse cx="134" cy="16" rx="6" ry="6" fill="white" filter="url(#blur2)" opacity="0.9"/>
+        <ellipse cx="134" cy="16" rx="3" ry="3" fill="white"/>
+        <!-- Cabo espada -->
+        <path d="M152,72 L158,86" stroke="#8B5E2A" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <path d="M152,72 L158,86" stroke="#D4A04A" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+        <!-- Faíscas da espada -->
+        <path d="M138,35 L130,28 M138,35 L132,40 M138,35 L144,26" stroke="#A0FFE8" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+        <path d="M130,22 L124,16 M130,22 L126,27" stroke="white" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+
+        <!-- Pescoço guerreiro -->
+        <ellipse cx="108" cy="105" rx="9" ry="6" fill="url(#skin)"/>
+
+        <!-- Cabeça guerreiro: confiante, olhando para cima/frente -->
+        <ellipse cx="106" cy="88" rx="18" ry="19" fill="url(#skin)"/>
+        <!-- Brilho rosto -->
+        <ellipse cx="99" cy="80" rx="7" ry="6" fill="rgba(255,220,160,0.45)"/>
+
+        <!-- Cabelo guerreiro: estilo épico ao vento -->
+        <path d="M88,82 C86,68 90,60 106,60 C122,60 126,68 124,82 C120,72 108,70 94,74Z" fill="#3A1A00"/>
+        <path d="M88,82 C82,72 80,62 88,56 C86,66 88,74 92,78Z" fill="#3A1A00"/>
+        <!-- Mechas ao vento -->
+        <path d="M88,72 C80,65 76,55 80,48" stroke="#5A2A00" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M90,70 C84,60 83,50 88,44" stroke="#4A1A00" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+        <!-- Bandana/headband -->
+        <path d="M88,82 Q106,78 124,82 Q124,86 106,88 Q88,86 88,82Z" fill="#5DC5B5" opacity="0.7"/>
+
+        <!-- Olhos guerreiro: determinados, semicerrados -->
+        <ellipse cx="100" cy="87" rx="6" ry="5.5" fill="white"/>
+        <ellipse cx="113" cy="87" rx="6" ry="5.5" fill="white"/>
+        <!-- Íris brilhante -->
+        <ellipse cx="101" cy="88" rx="4" ry="4.2" fill="#1A6060"/>
+        <ellipse cx="114" cy="88" rx="4" ry="4.2" fill="#1A6060"/>
+        <ellipse cx="102" cy="87" rx="2" ry="2" fill="#0A3030"/>
+        <ellipse cx="115" cy="87" rx="2" ry="2" fill="#0A3030"/>
+        <!-- Brilho olhos -->
+        <ellipse cx="103" cy="86" rx="1.2" ry="1.2" fill="white"/>
+        <ellipse cx="116" cy="86" rx="1.2" ry="1.2" fill="white"/>
+        <!-- Sobrancelhas determinadas -->
+        <path d="M95,82 Q100,79 106,81" stroke="#3A1A00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M109,81 Q114,79 120,82" stroke="#3A1A00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+        <!-- Nariz guerreiro -->
+        <path d="M106,91 Q103,95 105,97 Q108,98 111,97 Q113,95 110,91" stroke="rgba(180,100,60,0.4)" stroke-width="1.2" fill="none"/>
+
+        <!-- Sorriso confiante/determinado guerreiro -->
+        <path d="M100,100 Q106,105 113,100" stroke="#C07050" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <!-- Cicatriz heroica -->
+        <path d="M116,83 L119,90" stroke="rgba(180,100,60,0.5)" stroke-width="1.2" stroke-linecap="round"/>
+
+        <!-- Partículas de energia saindo do guerreiro -->
+        <circle cx="75" cy="100" r="2" fill="#5DC5B5" opacity="0.7" style="animation:twinkle 1.5s infinite alternate"/>
+        <circle cx="68" cy="120" r="1.5" fill="#A0FFE8" opacity="0.6" style="animation:twinkle 1.5s .4s infinite alternate"/>
+        <circle cx="80" cy="88" r="1.8" fill="#5DC5B5" opacity="0.5" style="animation:twinkle 1.5s .8s infinite alternate"/>
+        <circle cx="145" cy="60" r="2" fill="#A0FFE8" opacity="0.8" style="animation:twinkle 1s .2s infinite alternate"/>
+        <circle cx="160" cy="45" r="1.5" fill="white" opacity="0.7" style="animation:twinkle 1s .6s infinite alternate"/>
+
+        <!-- Onda de impacto entre os dois -->
+        <path d="M165,155 Q170,145 175,155 Q180,165 185,155" stroke="#FFD700" stroke-width="2" fill="none" opacity="0.6" style="animation:twinkle 1.2s infinite alternate"/>
+        <path d="M162,165 Q168,158 174,165 Q180,172 186,165" stroke="rgba(255,215,0,0.4)" stroke-width="1.5" fill="none" style="animation:twinkle 1.2s .3s infinite alternate"/>
+      </svg>
+    </div>
+
+    <h1>Vencendo o Inimigo</h1>
+    <p>Registre seu Peso Diário</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px;padding:0 24px;">
+    <button class="btn-google" id="btn-google-login" onclick="loginWithGoogle()">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+      Entrar com Google
+    </button>
+  </div>
+  <p style="color:rgba(255,255,255,.5);font-size:.8rem;margin-top:20px;">Reconhecido por TIME · Women's Health · Healthline</p>
+</div>
+
+<!-- SCREEN: WIZARD -->
+<div class="screen" id="wizard">
+  <div class="wizard-card">
+    <div class="progress-dots">
+      <div class="dot active" id="dot-0"></div>
+      <div class="dot" id="dot-1"></div>
+      <div class="dot" id="dot-2"></div>
+      <div class="dot" id="dot-3"></div>
+    </div>
+
+    <!-- STEP 0: Nome -->
+    <div class="wizard-step active" id="step-0">
+      <div class="wizard-header">
+        <div class="wizard-mascot">👋</div>
+        <h2>Olá! Como posso te chamar?</h2>
+        <p>Vamos personalizar sua experiência</p>
+      </div>
+      <div class="input-group">
+        <label>Seu nome</label>
+        <input type="text" id="inp-nome" placeholder="Ex: Ana Lima" />
+      </div>
+      <div class="input-group">
+        <label>Idade</label>
+        <input type="number" id="inp-idade" placeholder="Ex: 28" />
+      </div>
+      <div class="input-group">
+        <label>Gênero</label>
+        <select id="inp-genero">
+          <option value="">Selecione...</option>
+          <option value="feminino">Feminino</option>
+          <option value="masculino">Masculino</option>
+          <option value="outro">Prefiro não dizer</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="nextStep(1)">Próximo →</button>
+    </div>
+
+    <!-- STEP 1: Peso -->
+    <div class="wizard-step" id="step-1">
+      <div class="wizard-header">
+        <div class="wizard-mascot">⚖️</div>
+        <h2>Qual é seu peso atual?</h2>
+        <p>Seja honesto — ninguém está te julgando!</p>
+      </div>
+      <div class="input-group">
+        <label>Peso atual (kg)</label>
+        <input type="number" id="inp-peso" placeholder="Ex: 78.5" step="0.1" />
+      </div>
+      <div class="input-group">
+        <label>Altura (cm)</label>
+        <input type="number" id="inp-altura" placeholder="Ex: 168" />
+      </div>
+      <button class="btn-primary" onclick="nextStep(2)">Próximo →</button>
+      <button class="btn-secondary" onclick="nextStep(0)">← Voltar</button>
+    </div>
+
+    <!-- STEP 2: Meta -->
+    <div class="wizard-step" id="step-2">
+      <div class="wizard-header">
+        <div class="wizard-mascot">🎯</div>
+        <h2>Qual é o seu objetivo?</h2>
+        <p>Isso me ajuda a criar seu plano perfeito</p>
+      </div>
+      <div class="input-group">
+        <label>Peso meta (kg)</label>
+        <input type="number" id="inp-meta" placeholder="Ex: 65.0" step="0.1" />
+      </div>
+      <div class="choice-grid">
+        <button class="choice-btn" onclick="selectGoal(this,'perder')"><span class="emoji">🔥</span>Perder peso</button>
+        <button class="choice-btn" onclick="selectGoal(this,'ganhar')"><span class="emoji">💪</span>Ganhar massa</button>
+        <button class="choice-btn" onclick="selectGoal(this,'manter')"><span class="emoji">⚖️</span>Manter peso</button>
+        <button class="choice-btn" onclick="selectGoal(this,'saude')"><span class="emoji">💚</span>Mais saúde</button>
+      </div>
+      <button class="btn-primary" onclick="nextStep(3)">Próximo →</button>
+      <button class="btn-secondary" onclick="nextStep(1)">← Voltar</button>
+    </div>
+
+    <!-- STEP 3: Estilo de vida -->
+    <div class="wizard-step" id="step-3">
+      <div class="wizard-header">
+        <div class="wizard-mascot">🌱</div>
+        <h2>Como é sua rotina?</h2>
+        <p>Para calcular suas necessidades calóricas</p>
+      </div>
+      <div class="choice-grid" style="grid-template-columns:1fr;">
+        <button class="choice-btn" onclick="selectActivity(this,'sedentario')"><span class="emoji">🛋️</span>Sedentário</button>
+        <button class="choice-btn" onclick="selectActivity(this,'moderado')"><span class="emoji">🚶</span>Moderadamente ativo</button>
+        <button class="choice-btn" onclick="selectActivity(this,'ativo')"><span class="emoji">🏃</span>Muito ativo</button>
+      </div>
+      <button class="btn-primary" onclick="finishWizard()">🚀 Começar minha jornada!</button>
+      <button class="btn-secondary" onclick="nextStep(2)">← Voltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: APP -->
+<div class="screen" id="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="greeting">
+          <span id="greeting-time">Bom dia</span>
+          <h2 id="greeting-name">Guerreiro! 💪</h2>
+        </div>
+        <div class="avatar-btn" onclick="openPerfil()" id="topbar-avatar">🧌</div>
+      </div>
+      <div class="points-row">
+        <div class="badge-points"><span class="icon">⚡</span><span id="points-display">0</span> pts</div>
+        <div class="level-badge" id="level-badge">Nível 1</div>
+        <div class="badge-points"><span class="icon">🔥</span><span id="streak-display">0</span> dias</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO CARD -->
+  <div class="hero-card">
+    <div class="row">
+      <div class="weight-now">
+        <div class="label">Peso atual</div>
+        <div class="value" id="current-weight-display">—<span class="unit"> kg</span></div>
+      </div>
+      <div class="weight-diff-badge" id="diff-badge">— kg</div>
+    </div>
+    <div class="progress-section">
+      <div class="progress-label">
+        <span>Progresso para meta</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="meta-row">
+      <div class="meta-item">
+        <div class="m-icon">🎯</div>
+        <div class="m-val" id="meta-display">—</div>
+        <div class="m-lbl">Meta (kg)</div>
+      </div>
+      <div class="meta-item">
+        <div class="m-icon">📉</div>
+        <div class="m-val" id="total-lost">—</div>
+        <div class="m-lbl">Perdido (kg)</div>
+      </div>
+      <div class="meta-item">
+        <div class="m-icon">📅</div>
+        <div class="m-val" id="days-count">—</div>
+        <div class="m-lbl">Dias</div>
+      </div>
+      <div class="meta-item">
+        <div class="m-icon">🏋️</div>
+        <div class="m-val" id="bmi-display">—</div>
+        <div class="m-lbl">IMC</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content pb-24">
+
+    <!-- TODAY'S REGISTER -->
+    <div class="register-card" id="register-card" onclick="openModal()">
+      <div class="mascot">🧌</div>
+      <div class="text">
+        <h3>Registrar peso de hoje</h3>
+        <p>Não perca sua sequência diária! 🔥</p>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('semana')">📅 Semana</button>
+      <button class="tab" onclick="switchTab('mes')">📆 Mês</button>
+      <button class="tab" onclick="switchTab('tudo')">📊 Tudo</button>
+    </div>
+
+    <!-- CHART -->
+    <div class="chart-card">
+      <div class="section-title">📈 Evolução do Peso</div>
+      <canvas id="weightChart"></canvas>
+    </div>
+
+    <!-- AI INSIGHT -->
+    <div class="ai-card">
+      <div class="ai-header">
+        <div class="ai-badge">🤖 IA</div>
+        <strong>Análise personalizada</strong>
+      </div>
+      <p id="ai-insight">Registre alguns dias de peso para receber sua análise inteligente personalizada!</p>
+      <div class="ai-tip"><p id="ai-tip">💡 Dica: Pese-se sempre no mesmo horário, preferencialmente pela manhã em jejum.</p></div>
+    </div>
+
+    <!-- STREAK -->
+    <div class="streak-card">
+      <div class="icon">🔥</div>
+      <div>
+        <div class="streak-num" id="streak-big">0</div>
+        <h3>Dias seguidos!</h3>
+        <p>Continue assim, guerreiro(a)!</p>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="section-title">📊 Estatísticas</div>
+    <div class="stats-grid">
+      <div class="stat-card accent">
+        <div class="s-icon">⭐</div>
+        <div class="s-val" id="stat-points">0</div>
+        <div class="s-lbl">Pontos totais</div>
+      </div>
+      <div class="stat-card">
+        <div class="s-icon">📉</div>
+        <div class="s-val" id="stat-min">—</div>
+        <div class="s-lbl">Menor peso</div>
+      </div>
+      <div class="stat-card">
+        <div class="s-icon">📈</div>
+        <div class="s-val" id="stat-max">—</div>
+        <div class="s-lbl">Maior peso</div>
+      </div>
+      <div class="stat-card">
+        <div class="s-icon">📋</div>
+        <div class="s-val" id="stat-avg">—</div>
+        <div class="s-lbl">Peso médio</div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div class="section-title">🏆 Conquistas</div>
+    <div class="achievements-grid" id="achievements-grid">
+      <!-- populated by JS -->
+    </div>
+
+    <!-- HISTORY -->
+    <div class="section-title">📜 Histórico</div>
+    <div id="history-list"></div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchNav(this,'home')">
+      <span class="nav-icon">🏠</span>Início
+    </button>
+    <button class="nav-btn" onclick="switchNav(this,'stats')">
+      <span class="nav-icon">📊</span>Stats
+    </button>
+    <button class="center-btn" onclick="openModal()">➕</button>
+    <button class="nav-btn" onclick="switchNav(this,'trofeus')">
+      <span class="nav-icon">🏆</span>Troféus
+    </button>
+    <button class="nav-btn" onclick="switchNav(this,'perfil');openPerfil()">
+      <span class="nav-icon">👤</span>Perfil
+    </button>
+  </div>
+</div>
+
+<!-- MODAL: CONFIGURAR GOOGLE CLIENT ID -->
+<div class="modal-overlay" id="modal-google-config">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:48px;margin-bottom:8px;">⚙️</div>
+      <h3 style="margin-bottom:6px;">Configurar Login Google</h3>
+      <p style="color:var(--gray);font-size:.88rem;">Siga os passos abaixo para ativar o login com Google</p>
+    </div>
+    <div class="config-step active" id="cfg-step-0">
+      <div class="info-box"><p>📌 Você precisa criar um <strong>Client ID</strong> gratuito no Google Cloud Console. São apenas 3 minutos!</p></div>
+      <div style="font-weight:800;color:var(--dark);margin-bottom:10px;font-size:.95rem;">Passo 1 — Acesse o Console</div>
+      <p style="color:var(--gray);font-size:.88rem;margin-bottom:14px;">Abra o link abaixo e faça login com sua conta Google:</p>
+      <div class="code-box">console.cloud.google.com</div>
+      <div style="font-weight:800;color:var(--dark);margin-bottom:8px;font-size:.95rem;">Passo 2 — Crie um projeto</div>
+      <p style="color:var(--gray);font-size:.88rem;margin-bottom:16px;">Clique em <strong>"Novo Projeto"</strong>, dê o nome <strong>"Vencendo o Inimigo"</strong> e crie.</p>
+      <button class="btn-primary" onclick="cfgNext(1)">Próximo →</button>
+    </div>
+    <div class="config-step" id="cfg-step-1">
+      <div style="font-weight:800;color:var(--dark);margin-bottom:8px;font-size:.95rem;">Passo 3 — Crie as credenciais OAuth</div>
+      <p style="color:var(--gray);font-size:.88rem;margin-bottom:10px;">No menu lateral vá em: <strong>APIs e Serviços → Credenciais</strong><br>Clique em <strong>"+ Criar Credenciais" → "ID do cliente OAuth"</strong></p>
+      <p style="color:var(--gray);font-size:.88rem;margin-bottom:10px;">Selecione <strong>"Aplicativo da Web"</strong> e em <strong>"Origens autorizadas"</strong> adicione:</p>
+      <div class="code-box">https://vencendo-o-inimigo.netlify.app</div>
+      <p style="color:var(--gray);font-size:.78rem;margin-bottom:14px;">⚠️ Se estiver testando localmente, adicione também: <code>http://localhost</code></p>
+      <button class="btn-primary" onclick="cfgNext(2)">Próximo →</button>
+      <button class="btn-secondary" onclick="cfgNext(0)">← Voltar</button>
+    </div>
+    <div class="config-step" id="cfg-step-2">
+      <div style="font-weight:800;color:var(--dark);margin-bottom:8px;font-size:.95rem;">Passo 4 — Cole seu Client ID</div>
+      <p style="color:var(--gray);font-size:.88rem;margin-bottom:12px;">Após criar, copie o <strong>ID do cliente</strong> (termina em .apps.googleusercontent.com) e cole abaixo:</p>
+      <div class="input-group">
+        <label>Client ID do Google</label>
+        <input type="text" id="inp-client-id" placeholder="123456789-abc...apps.googleusercontent.com" style="font-size:.82rem;" />
+      </div>
+      <button class="btn-primary" onclick="saveClientId()">✅ Salvar e Ativar</button>
+      <button class="btn-secondary" onclick="cfgNext(1)">← Voltar</button>
+    </div>
+    <button class="btn-secondary" style="margin-top:8px;" onclick="closeGoogleConfig()">Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL: BOAS-VINDAS GOOGLE -->
+<div class="modal-overlay" id="modal-google-welcome">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <img id="google-photo" src="" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--mint);margin-bottom:10px;display:none;">
+      <div style="font-size:52px;" id="google-welcome-emoji">🎉</div>
+      <h3 id="google-welcome-title" style="margin-bottom:4px;">Olá!</h3>
+      <p style="color:var(--gray);font-size:.88rem;" id="google-welcome-sub">Conta conectada com sucesso!</p>
+    </div>
+    <div id="google-new-user-form">
+      <p style="font-weight:700;color:var(--dark);font-size:.9rem;margin-bottom:14px;text-align:center;">Complete seu perfil para começar 👇</p>
+      <div class="input-group"><label>Peso atual (kg)</label><input type="number" id="gw-peso" placeholder="Ex: 78.5" step="0.1"/></div>
+      <div class="input-group"><label>Altura (cm)</label><input type="number" id="gw-altura" placeholder="Ex: 170"/></div>
+      <div class="input-group"><label>Peso meta (kg)</label><input type="number" id="gw-meta" placeholder="Ex: 65.0" step="0.1"/></div>
+      <button class="btn-primary" onclick="finishGoogleSetup()">🚀 Começar minha jornada!</button>
+    </div>
+    <div id="google-returning-user" style="display:none;">
+      <button class="btn-primary" onclick="enterApp()">Entrar no app →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PARABÉNS + COMPARTILHAR -->
+<div class="modal-overlay" id="modal-share">
+  <div class="modal">
+    <div class="modal-handle"></div>
+
+    <!-- Loading state -->
+    <div id="share-loading" class="share-loading">
+      <div class="spinner"></div>
+      <p style="color:var(--gray);font-weight:700;">🤖 IA gerando sua mensagem personalizada...</p>
+    </div>
+
+    <!-- Content state -->
+    <div id="share-content" style="display:none;">
+      <div style="text-align:center;margin-bottom:16px;">
+        <div class="emoji-burst" id="share-emoji-burst">🎉🔥💪</div>
+        <div class="weight-loss-big" id="share-loss-display">-0.5 kg</div>
+        <p style="color:var(--gray);font-size:.88rem;font-weight:700;margin-top:4px;" id="share-subtitle">Hoje você venceu o inimigo!</p>
+      </div>
+
+      <div class="share-ai-badge">🤖 Mensagem gerada por IA</div>
+
+      <div class="share-card">
+        <p class="share-text" id="share-message-text">Carregando...</p>
+      </div>
+
+      <p style="color:var(--gray);font-size:.82rem;font-weight:700;margin-bottom:10px;text-align:center;">Compartilhar em:</p>
+      <div class="share-network-btns">
+        <button class="share-net-btn whatsapp" onclick="shareOn('whatsapp')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          WhatsApp
+        </button>
+        <button class="share-net-btn twitter" onclick="shareOn('twitter')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          Twitter / X
+        </button>
+        <button class="share-net-btn facebook" onclick="shareOn('facebook')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Facebook
+        </button>
+        <button class="share-net-btn instagram" onclick="shareOn('instagram')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          Instagram
+        </button>
+        <button class="share-net-btn copy" onclick="copyShareText()">
+          📋 Copiar texto
+        </button>
+      </div>
+
+      <p style="color:var(--gray);font-size:.78rem;text-align:center;margin-bottom:10px;">💡 Para Instagram: copie o texto e poste nos Stories ou Feed</p>
+
+      <button class="btn-secondary" onclick="closeShareModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PERFIL -->
+<div class="modal-overlay" id="modal-perfil">
+  <div class="modal">
+    <div class="modal-handle"></div>
+
+    <!-- Avatar & name -->
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="font-size:64px;margin-bottom:8px;animation:float 3s ease-in-out infinite;">🧌</div>
+      <h3 style="margin-bottom:2px;" id="perfil-nome">—</h3>
+      <span style="color:var(--gray);font-size:.9rem;font-weight:600;" id="perfil-sub">Guerreiro(a) · Nível 1</span>
+    </div>
+
+    <!-- Stats row -->
+    <div style="display:flex;gap:10px;margin-bottom:22px;">
+      <div style="flex:1;background:var(--bg);border-radius:var(--radius-sm);padding:14px;text-align:center;">
+        <div style="font-size:1.4rem;font-weight:900;color:var(--dark);" id="perfil-pts">0</div>
+        <div style="font-size:.75rem;color:var(--gray);font-weight:700;">Pontos</div>
+      </div>
+      <div style="flex:1;background:var(--bg);border-radius:var(--radius-sm);padding:14px;text-align:center;">
+        <div style="font-size:1.4rem;font-weight:900;color:var(--dark);" id="perfil-streak">0</div>
+        <div style="font-size:.75rem;color:var(--gray);font-weight:700;">Sequência</div>
+      </div>
+      <div style="flex:1;background:var(--bg);border-radius:var(--radius-sm);padding:14px;text-align:center;">
+        <div style="font-size:1.4rem;font-weight:900;color:var(--dark);" id="perfil-dias">0</div>
+        <div style="font-size:.75rem;color:var(--gray);font-weight:700;">Dias</div>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div style="background:var(--bg);border-radius:var(--radius-sm);padding:16px;margin-bottom:18px;">
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-light);">
+        <span style="font-weight:700;color:var(--gray);font-size:.9rem;">Peso inicial</span>
+        <span style="font-weight:800;color:var(--dark);" id="perfil-inicial">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-light);">
+        <span style="font-weight:700;color:var(--gray);font-size:.9rem;">Peso atual</span>
+        <span style="font-weight:800;color:var(--mint-dark);" id="perfil-atual">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-light);">
+        <span style="font-weight:700;color:var(--gray);font-size:.9rem;">Meta</span>
+        <span style="font-weight:800;color:var(--dark);" id="perfil-meta">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;">
+        <span style="font-weight:700;color:var(--gray);font-size:.9rem;">IMC</span>
+        <span style="font-weight:800;color:var(--dark);" id="perfil-imc">—</span>
+      </div>
+    </div>
+
+    <!-- Logout -->
+    <button class="btn-primary" style="background:linear-gradient(135deg,var(--salmon),#e05c5c);" onclick="confirmLogout()">
+      🚪 Sair da conta
+    </button>
+    <button class="btn-secondary" onclick="closePerfil()">Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRM LOGOUT -->
+<div class="modal-overlay" id="modal-logout">
+  <div class="modal" style="text-align:center;">
+    <div class="modal-handle"></div>
+    <div style="font-size:56px;margin-bottom:12px;">😢</div>
+    <h3 style="margin-bottom:8px;">Tem certeza?</h3>
+    <p style="color:var(--gray);font-size:.93rem;margin-bottom:24px;">Você vai sair da sua conta. Seus dados ficam salvos no dispositivo.</p>
+    <button class="btn-primary" style="background:linear-gradient(135deg,var(--salmon),#e05c5c);margin-bottom:10px;" onclick="doLogout()">
+      Sim, quero sair
+    </button>
+    <button class="btn-secondary" onclick="closeLogout()">Cancelar</button>
+  </div>
+</div>
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>🧌 Qual seu peso hoje?</h3>
+    <input type="number" class="big-input" id="modal-weight" placeholder="78.5" step="0.1" />
+    <div class="quick-btns" id="quick-adj">
+      <button class="quick-btn" onclick="adjustWeight(-1)">-1 kg</button>
+      <button class="quick-btn" onclick="adjustWeight(-0.5)">-0.5</button>
+      <button class="quick-btn" onclick="adjustWeight(0.5)">+0.5</button>
+      <button class="quick-btn" onclick="adjustWeight(1)">+1 kg</button>
+    </div>
+    <p style="text-align:center;font-weight:700;color:var(--gray);margin-bottom:10px;">Como você está se sentindo?</p>
+    <div class="mood-row">
+      <span class="mood-btn" onclick="selectMood(this,'😞')">😞</span>
+      <span class="mood-btn" onclick="selectMood(this,'😐')">😐</span>
+      <span class="mood-btn" onclick="selectMood(this,'🙂')">🙂</span>
+      <span class="mood-btn" onclick="selectMood(this,'😄')">😄</span>
+      <span class="mood-btn" onclick="selectMood(this,'🤩')">🤩</span>
+    </div>
+    <button class="btn-primary" onclick="saveWeight()">✅ Salvar registro</button>
+    <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ====== STATE ======
+let userData = JSON.parse(localStorage.getItem('vencendoinimigo_user') || 'null');
+let records = JSON.parse(localStorage.getItem('vencendoinimigo_records') || '[]');
+let selectedGoalType = '';
+let selectedActivity = '';
+let selectedMood = '🙂';
+let chart = null;
+let currentTab = 'semana';
+
+const ACHIEVEMENTS = [
+  { id:'first', icon:'🏅', name:'Primeiro Passo', pts:'+10 pts', cond: r => r.length >= 1 },
+  { id:'week', icon:'📅', name:'1 Semana', pts:'+30 pts', cond: r => r.length >= 7 },
+  { id:'month', icon:'📆', name:'1 Mês', pts:'+100 pts', cond: r => r.length >= 30 },
+  { id:'lose1', icon:'🔥', name:'-1 kg', pts:'+20 pts', cond: (r,u) => r.length>1 && (u.initialWeight - r[r.length-1].weight) >= 1 },
+  { id:'lose5', icon:'💪', name:'-5 kg', pts:'+50 pts', cond: (r,u) => r.length>1 && (u.initialWeight - r[r.length-1].weight) >= 5 },
+  { id:'streak3', icon:'🔥', name:'3 dias seguidos', pts:'+15 pts', cond: r => calcStreak(r) >= 3 },
+  { id:'streak7', icon:'⚡', name:'7 dias seguidos', pts:'+35 pts', cond: r => calcStreak(r) >= 7 },
+  { id:'meta', icon:'🎯', name:'Meta Atingida!', pts:'+200 pts', cond: (r,u) => r.length>0 && r[r.length-1].weight <= u.goal },
+  { id:'100pts', icon:'⭐', name:'100 Pontos', pts:'🌟', cond: (_,u) => (u.points||0) >= 100 },
+];
+
+// ====== INIT ======
+function init() {
+  if (userData) {
+    // Restore googleUser reference if account was linked
+    if (userData.googleId && userData.picture) {
+      googleUser = { name: userData.name, email: userData.email, picture: userData.picture, sub: userData.googleId };
+    }
+    showScreen('app');
+    renderApp();
+    updateTopbarAvatar();
+  }
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ====== SPLASH ======
+function startWizard() { showScreen('wizard'); }
+function quickLogin() {
+  // Demo: create sample user if none
+  if (!userData) {
+    userData = { name:'Demo', age:28, gender:'', initialWeight:80, weight:80, height:170, goal:70, goalType:'perder', activity:'moderado', points:0, level:1, joinDate: new Date().toISOString() };
+    localStorage.setItem('vencendoinimigo_user', JSON.stringify(userData));
+    // add some demo records
+    const today = new Date();
+    let w = 80;
+    for (let i=14; i>=0; i--) {
+      if (Math.random() > 0.3) {
+        const d = new Date(today); d.setDate(d.getDate()-i);
+        w = +(w - (Math.random()*0.4-0.1)).toFixed(1);
+        records.push({ date: d.toISOString().split('T')[0], weight: w, mood: ['😐','🙂','😄'][Math.floor(Math.random()*3)] });
+      }
+    }
+    localStorage.setItem('vencendoinimigo_records', JSON.stringify(records));
+  }
+  showScreen('app'); renderApp();
+}
+
+// ====== WIZARD ======
+let currentStep = 0;
+function nextStep(n) { 
+  document.querySelector(`#step-${currentStep}`).classList.remove('active');
+  document.querySelector(`#dot-${currentStep}`).classList.remove('active');
+  document.querySelector(`#dot-${currentStep}`).classList.add('done');
+  currentStep = n;
+  document.querySelector(`#step-${n}`).classList.add('active');
+  document.querySelector(`#dot-${n}`).classList.add('active');
+}
+function selectGoal(el, type) {
+  document.querySelectorAll('#step-2 .choice-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected'); selectedGoalType = type;
+}
+function selectActivity(el, type) {
+  document.querySelectorAll('#step-3 .choice-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected'); selectedActivity = type;
+}
+function finishWizard() {
+  const nome = document.getElementById('inp-nome').value.trim() || 'Guerreiro';
+  const idade = +document.getElementById('inp-idade').value || 25;
+  const genero = document.getElementById('inp-genero').value;
+  const peso = +document.getElementById('inp-peso').value || 70;
+  const altura = +document.getElementById('inp-altura').value || 170;
+  const meta = +document.getElementById('inp-meta').value || peso - 5;
+  userData = { name: nome, age: idade, gender: genero, initialWeight: peso, weight: peso, height: altura, goal: meta, goalType: selectedGoalType || 'perder', activity: selectedActivity || 'moderado', points: 0, level: 1, joinDate: new Date().toISOString() };
+  localStorage.setItem('vencendoinimigo_user', JSON.stringify(userData));
+  records = [{ date: new Date().toISOString().split('T')[0], weight: peso, mood: '🙂' }];
+  localStorage.setItem('vencendoinimigo_records', JSON.stringify(records));
+  showScreen('app');
+  renderApp();
+  showNotif('🎉 Bem-vindo(a), ' + nome + '! +10 pts');
+  addPoints(10);
+  confetti();
+}
+
+// ====== APP ======
+function renderApp() {
+  if (!userData) return;
+  updateGreeting();
+  updateHeroCard();
+  renderChart(currentTab);
+  renderHistory();
+  renderAchievements();
+  updateStats();
+  generateAIInsight();
+  // Register card
+  const today = new Date().toISOString().split('T')[0];
+  const todayRecord = records.find(r => r.date === today);
+  const card = document.getElementById('register-card');
+  if (todayRecord) {
+    card.querySelector('h3').textContent = '✅ Peso registrado hoje!';
+    card.querySelector('p').textContent = `${todayRecord.weight} kg — ${todayRecord.mood}`;
+    card.style.background = 'linear-gradient(135deg, var(--mint), var(--mint-dark))';
+  } else {
+    card.querySelector('h3').textContent = 'Registrar peso de hoje';
+    card.querySelector('p').textContent = 'Não perca sua sequência diária! 🔥';
+    card.style.background = 'linear-gradient(135deg, var(--purple) 0%, var(--blue-light) 100%)';
+  }
+}
+
+function updateGreeting() {
+  const h = new Date().getHours();
+  let g = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  document.getElementById('greeting-time').textContent = g;
+  document.getElementById('greeting-name').textContent = (userData.name || 'Guerreiro') + '! 💪';
+  document.getElementById('points-display').textContent = userData.points || 0;
+  document.getElementById('stat-points').textContent = userData.points || 0;
+  const lvl = Math.floor((userData.points||0) / 50) + 1;
+  document.getElementById('level-badge').textContent = 'Nível ' + lvl;
+  const streak = calcStreak(records);
+  document.getElementById('streak-display').textContent = streak;
+  document.getElementById('streak-big').textContent = streak;
+}
+
+function updateHeroCard() {
+  if (!records.length) return;
+  const latest = records[records.length-1].weight;
+  document.getElementById('current-weight-display').innerHTML = latest + '<span class="unit"> kg</span>';
+  document.getElementById('meta-display').textContent = userData.goal;
+  const total = +(userData.initialWeight - latest).toFixed(1);
+  document.getElementById('total-lost').textContent = (total >= 0 ? '-' : '+') + Math.abs(total);
+  const days = Math.ceil((new Date() - new Date(userData.joinDate)) / 86400000) + 1;
+  document.getElementById('days-count').textContent = days;
+  const bmi = +(latest / Math.pow(userData.height/100, 2)).toFixed(1);
+  document.getElementById('bmi-display').textContent = bmi;
+  // Diff
+  const diffBadge = document.getElementById('diff-badge');
+  if (records.length > 1) {
+    const prev = records[records.length-2].weight;
+    const diff = +(latest - prev).toFixed(1);
+    diffBadge.textContent = (diff > 0 ? '+' : '') + diff + ' kg';
+    diffBadge.className = 'weight-diff-badge' + (diff <= 0 ? '' : ' bad');
+  } else {
+    diffBadge.textContent = '0 kg';
+  }
+  // Progress
+  const start = userData.initialWeight, goal = userData.goal;
+  let pct = 0;
+  if (userData.goalType === 'ganhar') {
+    pct = start >= goal ? 100 : Math.min(100, Math.max(0, Math.round((latest-start)/(goal-start)*100)));
+  } else {
+    pct = start <= goal ? 100 : Math.min(100, Math.max(0, Math.round((start-latest)/(start-goal)*100)));
+  }
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function getFilteredRecords(tab) {
+  const now = new Date();
+  if (tab === 'semana') {
+    const cut = new Date(); cut.setDate(cut.getDate()-7);
+    return records.filter(r => new Date(r.date) >= cut);
+  } else if (tab === 'mes') {
+    const cut = new Date(); cut.setDate(cut.getDate()-30);
+    return records.filter(r => new Date(r.date) >= cut);
+  }
+  return records;
+}
+
+function renderChart(tab) {
+  const data = getFilteredRecords(tab);
+  const labels = data.map(r => { const d = new Date(r.date); return `${d.getDate()}/${d.getMonth()+1}`; });
+  const weights = data.map(r => r.weight);
+  const ctx = document.getElementById('weightChart').getContext('2d');
+  if (chart) chart.destroy();
+  const gradient = ctx.createLinearGradient(0,0,0,200);
+  gradient.addColorStop(0,'rgba(93,197,181,0.35)');
+  gradient.addColorStop(1,'rgba(93,197,181,0)');
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels.length ? labels : ['—'],
+      datasets: [{
+        label: 'Peso (kg)',
+        data: weights.length ? weights : [0],
+        borderColor: '#5DC5B5',
+        backgroundColor: gradient,
+        borderWidth: 3,
+        pointBackgroundColor: '#5DC5B5',
+        pointRadius: 5,
+        pointHoverRadius: 8,
+        fill: true,
+        tension: 0.4,
+      }, {
+        label: 'Meta',
+        data: labels.map(() => userData ? userData.goal : 0),
+        borderColor: '#F5A623',
+        borderWidth: 2,
+        borderDash: [6,4],
+        pointRadius: 0,
+        fill: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#2D3748',
+          titleFont: { family: 'Nunito', weight: '700' },
+          bodyFont: { family: 'Nunito' },
+          callbacks: { label: c => ` ${c.raw} kg` }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { family: 'Nunito', weight: '600' } } },
+        y: { grid: { color: 'rgba(0,0,0,.05)' }, ticks: { font: { family: 'Nunito' }, callback: v => v + 'kg' } }
+      }
+    }
+  });
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['semana','mes','tudo'][i] === tab);
+  });
+  renderChart(tab);
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const sorted = [...records].reverse().slice(0, 20);
+  if (!sorted.length) { list.innerHTML = '<p style="color:var(--gray);text-align:center;padding:20px;">Nenhum registro ainda. Comece hoje! 🚀</p>'; return; }
+  list.innerHTML = sorted.map((r, i) => {
+    const d = new Date(r.date);
+    const days = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+    const prevIdx = records.indexOf(r) - 1;
+    let delta = '', deltaClass = 'neutral';
+    if (prevIdx >= 0) {
+      const diff = +(r.weight - records[prevIdx].weight).toFixed(1);
+      delta = (diff > 0 ? '+' : '') + diff + ' kg';
+      deltaClass = diff <= 0 ? 'good' : 'bad';
+    }
+    return `<div class="history-item">
+      <div class="date-badge"><div class="day">${days[d.getDay()]}</div><div class="num">${d.getDate()}</div></div>
+      <div class="weight-val">${r.weight} <span>kg</span> ${r.mood||''}</div>
+      ${delta ? `<div class="delta ${deltaClass}">${delta}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderAchievements() {
+  const grid = document.getElementById('achievements-grid');
+  grid.innerHTML = ACHIEVEMENTS.map(a => {
+    const unlocked = a.cond(records, userData || {});
+    return `<div class="achievement ${unlocked?'':'locked'}">
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-name">${a.name}</div>
+      <div class="ach-pts">${a.pts}</div>
+    </div>`;
+  }).join('');
+}
+
+function updateStats() {
+  if (!records.length) return;
+  const weights = records.map(r => r.weight);
+  document.getElementById('stat-min').textContent = Math.min(...weights) + ' kg';
+  document.getElementById('stat-max').textContent = Math.max(...weights) + ' kg';
+  document.getElementById('stat-avg').textContent = (weights.reduce((a,b)=>a+b,0)/weights.length).toFixed(1) + ' kg';
+}
+
+function generateAIInsight() {
+  if (!records.length || !userData) return;
+  const insight = document.getElementById('ai-insight');
+  const tip = document.getElementById('ai-tip');
+  const latest = records[records.length-1].weight;
+  const start = userData.initialWeight;
+  const goal = userData.goal;
+  const lost = +(start - latest).toFixed(1);
+  const streak = calcStreak(records);
+  const bmi = +(latest / Math.pow(userData.height/100, 2)).toFixed(1);
+  let bmiLabel = bmi < 18.5 ? 'abaixo do peso' : bmi < 25 ? 'peso normal' : bmi < 30 ? 'sobrepeso' : 'obesidade';
+  let insightText = `Olá ${userData.name}! Você está em ${latest} kg com IMC ${bmi} (${bmiLabel}). `;
+  if (lost > 0) insightText += `Já perdeu ${lost} kg desde o início — incrível! 🎉 `;
+  else if (lost < 0) insightText += `Você ganhou ${Math.abs(lost)} kg desde o início. `;
+  insightText += streak > 0 ? `Sua sequência de ${streak} dias mostra consistência real.` : 'Comece hoje sua sequência!';
+  insight.textContent = insightText;
+  const tips = [
+    '💡 Pese-se sempre no mesmo horário, preferencialmente pela manhã em jejum.',
+    '🥗 Reduza alimentos processados e aumente proteínas para ajudar na saciedade.',
+    '💧 Beber 2L de água por dia acelera o metabolismo e reduz retenção.',
+    '🏃 30 minutos de caminhada diária potencializa seus resultados em até 40%.',
+    '😴 Dormir 7-8 horas regula os hormônios da fome e do metabolismo.',
+  ];
+  tip.textContent = tips[records.length % tips.length];
+}
+
+function calcStreak(recs) {
+  if (!recs.length) return 0;
+  const sorted = [...recs].sort((a,b) => new Date(a.date) - new Date(b.date));
+  let streak = 1, d = new Date(sorted[sorted.length-1].date);
+  for (let i = sorted.length-2; i >= 0; i--) {
+    const prev = new Date(sorted[i].date);
+    const diff = Math.round((d - prev) / 86400000);
+    if (diff === 1) { streak++; d = prev; } else break;
+  }
+  // Only count if today or yesterday
+  const today = new Date().toISOString().split('T')[0];
+  const lastDate = sorted[sorted.length-1].date;
+  const daysSince = Math.round((new Date(today) - new Date(lastDate)) / 86400000);
+  return daysSince <= 1 ? streak : 0;
+}
+
+// ====== MODAL ======
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+  const last = records.length ? records[records.length-1].weight : (userData ? userData.weight : 70);
+  document.getElementById('modal-weight').value = last;
+  selectedMood = '🙂';
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function adjustWeight(delta) {
+  const inp = document.getElementById('modal-weight');
+  inp.value = Math.max(20, +(+inp.value + delta).toFixed(1));
+}
+function selectMood(el, mood) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected'); selectedMood = mood;
+}
+
+function saveWeight() {
+  const w = +document.getElementById('modal-weight').value;
+  if (!w || w < 20 || w > 300) { alert('Insira um peso válido!'); return; }
+  const today = new Date().toISOString().split('T')[0];
+  const existing = records.findIndex(r => r.date === today);
+  let prevWeight = null;
+  if (records.length > 0) {
+    const lastRec = existing >= 0 ? records[existing - 1] : records[records.length - 1];
+    if (lastRec) prevWeight = lastRec.weight;
+  }
+  if (existing >= 0) { records[existing].weight = w; records[existing].mood = selectedMood; }
+  else { records.push({ date: today, weight: w, mood: selectedMood }); }
+  userData.weight = w;
+  // Points logic
+  let pts = 5;
+  let msg = '✅ +5 pts por registrar!';
+  let lostWeight = false;
+  if (prevWeight !== null) {
+    const diff = +(w - prevWeight).toFixed(1);
+    if (diff < 0) { pts += 15; msg = '🔥 Você perdeu peso! +20 pts!'; lostWeight = true; }
+    else if (diff === 0) { pts += 5; msg = '⚖️ Manteve o peso! +10 pts'; }
+  }
+  if (records.length === 1) { pts += 10; msg = '🏅 Primeiro registro! +15 pts'; }
+  addPoints(pts);
+  localStorage.setItem('vencendoinimigo_records', JSON.stringify(records));
+  localStorage.setItem('vencendoinimigo_user', JSON.stringify(userData));
+  closeModal();
+  renderApp();
+  showNotif(msg);
+  if (w <= userData.goal) confetti();
+  checkAchievements();
+  // 🎉 Show share modal if lost weight
+  if (lostWeight && prevWeight !== null) {
+    const lost = +(prevWeight - w).toFixed(1);
+    setTimeout(() => openShareModal(w, prevWeight, lost), 600);
+  }
+}
+
+function addPoints(pts) {
+  userData.points = (userData.points || 0) + pts;
+  userData.level = Math.floor(userData.points / 50) + 1;
+  localStorage.setItem('vencendoinimigo_user', JSON.stringify(userData));
+}
+
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(a => {
+    const key = 'ach_' + a.id;
+    if (!localStorage.getItem(key) && a.cond(records, userData)) {
+      localStorage.setItem(key, '1');
+      setTimeout(() => showNotif('🏆 Conquista: ' + a.name + ' ' + a.pts), 1000);
+    }
+  });
+}
+
+// ====== NOTIFICATIONS ======
+function showNotif(msg) {
+  const n = document.getElementById('notif');
+  document.getElementById('notifMsg').textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3500);
+}
+
+// ====== CONFETTI ======
+function confetti() {
+  const colors = ['#5DC5B5','#F5A623','#9B7EC8','#F28080','#5B8ED6','#F2A68C'];
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'3px'};width:${6+Math.random()*10}px;height:${6+Math.random()*10}px;animation-delay:${Math.random()*.8}s;animation-duration:${2+Math.random()}s;`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+}
+
+// ====== NAV ======
+function switchNav(btn, tab) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ====== PERFIL MODAL ======
+function openPerfil() {
+  if (!userData) return;
+  document.getElementById('perfil-nome').textContent = userData.name || 'Guerreiro(a)';
+  const lvl = Math.floor((userData.points||0) / 50) + 1;
+  const sub = userData.email ? userData.email : ((userData.gender === 'feminino' ? 'Guerreira' : 'Guerreiro') + ' · Nível ' + lvl);
+  document.getElementById('perfil-sub').textContent = sub;
+  document.getElementById('perfil-pts').textContent = userData.points || 0;
+  document.getElementById('perfil-streak').textContent = calcStreak(records);
+  const days = Math.ceil((new Date() - new Date(userData.joinDate)) / 86400000) + 1;
+  document.getElementById('perfil-dias').textContent = days;
+  document.getElementById('perfil-inicial').textContent = userData.initialWeight + ' kg';
+  const latest = records.length ? records[records.length-1].weight : userData.weight;
+  document.getElementById('perfil-atual').textContent = latest + ' kg';
+  document.getElementById('perfil-meta').textContent = userData.goal + ' kg';
+  const bmi = +(latest / Math.pow(userData.height/100, 2)).toFixed(1);
+  document.getElementById('perfil-imc').textContent = bmi;
+  // Update avatar in modal header
+  const avatarArea = document.querySelector('#modal-perfil .modal > div:first-of-type');
+  if (userData.picture) {
+    const existing = document.getElementById('perfil-google-avatar');
+    if (!existing) {
+      const img = document.createElement('img');
+      img.id = 'perfil-google-avatar';
+      img.src = userData.picture;
+      img.style.cssText = 'width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--mint);margin-bottom:8px;display:block;margin-left:auto;margin-right:auto;';
+      avatarArea.insertBefore(img, avatarArea.firstChild);
+      // Hide the emoji mascot
+      const mascot = avatarArea.querySelector('[style*="font-size:64px"]');
+      if (mascot) mascot.style.display = 'none';
+    }
+  }
+  document.getElementById('modal-perfil').classList.add('open');
+}
+function closePerfil() {
+  document.getElementById('modal-perfil').classList.remove('open');
+}
+function confirmLogout() {
+  closePerfil();
+  document.getElementById('modal-logout').classList.add('open');
+}
+function closeLogout() {
+  document.getElementById('modal-logout').classList.remove('open');
+}
+function doLogout() {
+  // Sign out from Google if applicable
+  const clientId = getClientId();
+  if (googleUser && clientId) {
+    try { google.accounts.id.revoke(googleUser.email, () => {}); } catch(e) {}
+  }
+  localStorage.removeItem('vencendoinimigo_user');
+  localStorage.removeItem('vencendoinimigo_records');
+  userData = null; records = []; googleUser = null;
+  closeLogout();
+  // Reset avatar
+  const avatar = document.getElementById('topbar-avatar');
+  if (avatar) avatar.innerHTML = '🧌';
+  showScreen('splash');
+}
+
+// ====== CLOSE MODAL ON OUTSIDE CLICK ======
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+document.getElementById('modal-share').addEventListener('click', function(e) {
+  if (e.target === this) closeShareModal();
+});
+document.getElementById('modal-perfil').addEventListener('click', function(e) {
+  if (e.target === this) closePerfil();
+});
+document.getElementById('modal-logout').addEventListener('click', function(e) {
+  if (e.target === this) closeLogout();
+});
+
+// ====== SHARE MODAL ======
+let currentShareText = '';
+
+async function openShareModal(currentWeight, prevWeight, lostKg) {
+  confetti();
+  // Show modal in loading state
+  document.getElementById('modal-share').classList.add('open');
+  document.getElementById('share-loading').style.display = 'block';
+  document.getElementById('share-content').style.display = 'none';
+
+  // Build contextual data
+  const name = userData.name || 'Guerreiro(a)';
+  const totalLost = +(userData.initialWeight - currentWeight).toFixed(1);
+  const streak = calcStreak(records);
+  const daysInJourney = Math.ceil((new Date() - new Date(userData.joinDate)) / 86400000);
+  const remaining = +(currentWeight - userData.goal).toFixed(1);
+  const bmi = +(currentWeight / Math.pow(userData.height/100, 2)).toFixed(1);
+  const mood = selectedMood || '💪';
+  const goalType = userData.goalType === 'ganhar' ? 'ganhar massa' : 'perder peso';
+
+  // Dynamic emoji burst based on loss amount
+  let emojiBurst = '🎉🔥💪';
+  if (lostKg >= 1) emojiBurst = '🏆🔥💪🎊⚡';
+  else if (lostKg >= 0.5) emojiBurst = '🎉🔥💪✨';
+  document.getElementById('share-emoji-burst').textContent = emojiBurst;
+  document.getElementById('share-loss-display').textContent = `-${lostKg} kg hoje!`;
+  document.getElementById('share-subtitle').textContent =
+    totalLost > 0 ? `Total perdido: ${totalLost} kg desde o início 🏅` : 'Hoje você venceu o inimigo!';
+
+  // Build AI prompt
+  const prompt = `Você é um coach motivacional de saúde e bem-estar, especialista em criar mensagens virais para redes sociais.
+
+Crie uma mensagem de parabéns PERSONALIZADA e MOTIVACIONAL em português brasileiro para a pessoa compartilhar nas redes sociais após perder peso.
+
+Dados do usuário:
+- Nome: ${name}
+- Perdeu hoje: ${lostKg} kg
+- Peso atual: ${currentWeight} kg
+- Peso anterior: ${prevWeight} kg
+- Total perdido desde o início: ${totalLost > 0 ? totalLost + ' kg' : 'início da jornada'}
+- Dias na jornada: ${daysInJourney} dias
+- Sequência atual: ${streak} dias seguidos
+- Meta: objetivo de ${goalType} para ${userData.goal} kg
+- Ainda falta perder: ${remaining > 0 ? remaining + ' kg' : 'META ATINGIDA!'}
+- IMC atual: ${bmi}
+- Humor hoje: ${mood}
+- Pontos de guerreiro: ${userData.points}
+
+INSTRUÇÕES:
+- Crie uma mensagem entre 3-5 linhas, vibrante e autêntica
+- Use 2-4 emojis estratégicos (não exagere)
+- Mencione o nome "${name}" de forma natural
+- Destaque a conquista de hoje de forma específica
+- Adicione hashtags relevantes no final (máximo 6): #VencendoOInimigo #Saude #Transformacao e mais 3 personalizadas
+- Tom: motivador, real, sem clichês genéricos
+- NÃO use aspas, NÃO use formatação markdown
+- Escreva como se fosse a própria pessoa postando, em primeira pessoa
+${remaining <= 0 ? '- ATENÇÃO: A pessoa ATINGIU SUA META! Faça uma mensagem de celebração épica!' : ''}
+${streak >= 7 ? `- Destaque também a sequência incrível de ${streak} dias seguidos!` : ''}
+${totalLost >= 5 ? `- Celebre também o marco de ${totalLost} kg perdidos no total!` : ''}
+
+Responda APENAS com o texto da mensagem, sem explicações adicionais.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 400,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await response.json();
+    const text = data.content?.[0]?.text || gerarMensagemFallback(name, lostKg, totalLost, streak);
+    currentShareText = text.trim();
+  } catch(e) {
+    currentShareText = gerarMensagemFallback(name, lostKg, totalLost, streak);
+  }
+
+  // Show content
+  document.getElementById('share-message-text').textContent = currentShareText;
+  document.getElementById('share-loading').style.display = 'none';
+  document.getElementById('share-content').style.display = 'block';
+}
+
+function gerarMensagemFallback(name, lostKg, totalLost, streak) {
+  const msgs = [
+    `${name} aqui! Mais um dia vencendo o inimigo 💪 Perdi ${lostKg} kg hoje e estou ${totalLost > 0 ? totalLost + ' kg mais leve' : 'no caminho certo'} desde que comecei essa jornada. Cada dia é uma escolha, e hoje eu escolhi ser melhor! ${streak > 1 ? streak + ' dias seguidos! 🔥' : ''}\n\n#VencendoOInimigo #Saude #Transformacao #JornadaSaudavel #PerderPeso #FocaNaMeta`,
+    `Não vou mentir, não é fácil. Mas hoje saiu mais ${lostKg} kg! 🎯 ${totalLost > 0 ? 'No total já são ' + totalLost + ' kg a menos!' : 'O começo de uma grande transformação!'} Quem também está nessa jornada? Bora se motivar juntos! 💪\n\n#VencendoOInimigo #ViradaDeSaude #Transformacao #MotivaçãoDiária #SaúdeÉVida`,
+    `Update da minha jornada: -${lostKg} kg hoje! 🔥 ${name} não para! Cada décimo de quilo perdido é uma vitória contra o meu maior inimigo: a desistência. ${streak > 2 ? streak + ' dias consecutivos de foco!' : 'Estou só começando!'}\n\n#VencendoOInimigo #Saude #Persistencia #JornadaFit #Transformacao #BoraNessa`,
+  ];
+  return msgs[Math.floor(Math.random() * msgs.length)];
+}
+
+function closeShareModal() {
+  document.getElementById('modal-share').classList.remove('open');
+}
+
+function shareOn(network) {
+  const text = encodeURIComponent(currentShareText);
+  const url = encodeURIComponent('https://vencendo-o-inimigo.netlify.app');
+  const urls = {
+    whatsapp: `https://wa.me/?text=${text}`,
+    twitter:  `https://twitter.com/intent/tweet?text=${text}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`,
+    instagram: null // Instagram doesn't support direct share URL — copy instead
+  };
+  if (network === 'instagram') {
+    copyShareText();
+    showNotif('📋 Texto copiado! Cole no Instagram Stories ou Feed 📸');
+    return;
+  }
+  if (urls[network]) window.open(urls[network], '_blank', 'width=600,height=400');
+}
+
+function copyShareText() {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(currentShareText).then(() => {
+      showNotif('📋 Texto copiado para a área de transferência!');
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = currentShareText;
+    document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    showNotif('📋 Texto copiado!');
+  }
+}
+
+// ====== GOOGLE AUTH ======
+const GOOGLE_CLIENT_KEY = 'vencendoinimigo_google_client_id';
+// Client ID pré-configurado
+const GOOGLE_CLIENT_ID_DEFAULT = '73699392954-pj5msojj8kqp3lijq8epsret417g256i.apps.googleusercontent.com';
+let googleUser = null;
+
+function getClientId() {
+  return localStorage.getItem(GOOGLE_CLIENT_KEY) || GOOGLE_CLIENT_ID_DEFAULT;
+}
+
+function loginWithGoogle() {
+  const clientId = getClientId();
+  // Client ID já configurado — inicializa GSI direto
+  google.accounts.id.initialize({
+    client_id: clientId,
+    callback: handleGoogleCredential,
+    auto_select: false,
+    cancel_on_tap_outside: true,
+  });
+  google.accounts.id.prompt((notification) => {
+    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+      // Fallback: renderiza botão invisível e força popup
+      const tmp = document.createElement('div');
+      tmp.style.display = 'none';
+      document.body.appendChild(tmp);
+      google.accounts.id.renderButton(tmp, { theme: 'outline', size: 'large' });
+      tmp.querySelector('div[role=button]')?.click();
+    }
+  });
+}
+
+function handleGoogleCredential(response) {
+  // Decode JWT payload (no signature verification needed client-side)
+  try {
+    const payload = JSON.parse(atob(response.credential.split('.')[1]));
+    googleUser = { name: payload.name, email: payload.email, picture: payload.picture, sub: payload.sub };
+    const storageKey = 'vencendoinimigo_user_' + googleUser.sub;
+    const existingUser = localStorage.getItem(storageKey);
+    // Show welcome modal
+    const photo = document.getElementById('google-photo');
+    if (googleUser.picture) { photo.src = googleUser.picture; photo.style.display = 'block'; document.getElementById('google-welcome-emoji').style.display = 'none'; }
+    document.getElementById('google-welcome-title').textContent = 'Olá, ' + googleUser.name.split(' ')[0] + '!';
+    if (existingUser) {
+      // Returning user
+      userData = JSON.parse(existingUser);
+      const recKey = 'vencendoinimigo_records_' + googleUser.sub;
+      records = JSON.parse(localStorage.getItem(recKey) || '[]');
+      document.getElementById('google-welcome-sub').textContent = 'Bem-vindo(a) de volta! 🎉';
+      document.getElementById('google-new-user-form').style.display = 'none';
+      document.getElementById('google-returning-user').style.display = 'block';
+    } else {
+      // New user
+      document.getElementById('google-welcome-sub').textContent = googleUser.email;
+      document.getElementById('google-new-user-form').style.display = 'block';
+      document.getElementById('google-returning-user').style.display = 'none';
+      // Pre-fill name from Google
+      const nameInp = document.getElementById('inp-nome');
+      if (nameInp) nameInp.value = googleUser.name;
+    }
+    document.getElementById('modal-google-welcome').classList.add('open');
+  } catch(e) {
+    showNotif('❌ Erro ao autenticar. Tente novamente.');
+  }
+}
+
+function finishGoogleSetup() {
+  const peso = +document.getElementById('gw-peso').value || 70;
+  const altura = +document.getElementById('gw-altura').value || 170;
+  const meta = +document.getElementById('gw-meta').value || peso - 5;
+  userData = {
+    name: googleUser.name, email: googleUser.email, picture: googleUser.picture,
+    age: 25, gender: '', initialWeight: peso, weight: peso, height: altura,
+    goal: meta, goalType: 'perder', activity: 'moderado', points: 0, level: 1,
+    joinDate: new Date().toISOString(), googleId: googleUser.sub
+  };
+  const userKey = 'vencendoinimigo_user_' + googleUser.sub;
+  const recKey = 'vencendoinimigo_records_' + googleUser.sub;
+  records = [{ date: new Date().toISOString().split('T')[0], weight: peso, mood: '🙂' }];
+  localStorage.setItem(userKey, JSON.stringify(userData));
+  localStorage.setItem(recKey, JSON.stringify(records));
+  // Also set generic keys for compatibility
+  localStorage.setItem('vencendoinimigo_user', JSON.stringify(userData));
+  localStorage.setItem('vencendoinimigo_records', JSON.stringify(records));
+  document.getElementById('modal-google-welcome').classList.remove('open');
+  enterApp();
+  showNotif('🎉 Bem-vindo(a), ' + googleUser.name.split(' ')[0] + '! +10 pts');
+  addPoints(10); confetti();
+}
+
+function enterApp() {
+  // Sync generic keys
+  if (userData && googleUser) {
+    localStorage.setItem('vencendoinimigo_user', JSON.stringify(userData));
+    localStorage.setItem('vencendoinimigo_records', JSON.stringify(records));
+  }
+  document.getElementById('modal-google-welcome').classList.remove('open');
+  showScreen('app');
+  renderApp();
+  updateTopbarAvatar();
+}
+
+function updateTopbarAvatar() {
+  const avatar = document.getElementById('topbar-avatar');
+  if (userData && userData.picture) {
+    avatar.innerHTML = `<img src="${userData.picture}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" alt="foto">`;
+  } else {
+    avatar.innerHTML = '🧌';
+  }
+}
+
+// Config modal helpers
+function cfgNext(n) {
+  document.querySelectorAll('.config-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('cfg-step-' + n).classList.add('active');
+}
+function closeGoogleConfig() {
+  document.getElementById('modal-google-config').classList.remove('open');
+}
+function saveClientId() {
+  const val = document.getElementById('inp-client-id').value.trim();
+  if (!val || !val.includes('.googleusercontent.com')) {
+    showNotif('⚠️ Cole um Client ID válido do Google');
+    return;
+  }
+  localStorage.setItem(GOOGLE_CLIENT_KEY, val);
+  closeGoogleConfig();
+  showNotif('✅ Client ID salvo! Clicando em Entrar com Google...');
+  setTimeout(loginWithGoogle, 800);
+}
+
+// ====== START ======
+init();
+</script>
+</body>
+</html>
