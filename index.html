@@ -6,7 +6,6 @@
 <title>Vencendo o Inimigo — Sua Jornada de Saúde</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root {
     --mint: #5DC5B5;
@@ -364,7 +363,86 @@
 
   .pb-24 { padding-bottom: 100px; }
 
-  /* ===== SHARE MODAL ===== */
+  /* ===== FOOD SCANNER ===== */
+  .food-scan-card {
+    background: linear-gradient(135deg,#FF6B35 0%,#F7C948 100%);
+    border-radius: var(--radius); padding: 0; margin-bottom: 20px;
+    cursor: pointer; box-shadow: 0 8px 28px rgba(255,107,53,.32);
+    transition: transform .2s; overflow: hidden;
+  }
+  .food-scan-card:hover { transform: scale(1.02); }
+  .food-scan-top { display: flex; align-items: center; gap: 14px; padding: 18px 20px 14px; }
+  .food-scan-top .icon { font-size: 44px; }
+  .food-scan-top .text h3 { color: white; font-size: 1.05rem; font-weight: 900; }
+  .food-scan-top .text p  { color: rgba(255,255,255,.85); font-size: .82rem; margin-top: 2px; }
+  .food-budget-strip {
+    background: rgba(0,0,0,.18); padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .food-budget-strip .bs-item { text-align: center; flex: 1; }
+  .food-budget-strip .bs-val { font-size: 1.1rem; font-weight: 900; color: white; line-height: 1; }
+  .food-budget-strip .bs-lbl { font-size: .68rem; color: rgba(255,255,255,.75); font-weight: 700; margin-top: 2px; }
+  .food-budget-strip .bs-divider { width: 1px; background: rgba(255,255,255,.25); height: 32px; }
+  .food-budget-strip .bs-pct { font-size: .72rem; font-weight: 800; padding: 3px 8px; border-radius: 50px; }
+
+  /* modal */
+  .food-photo-area {
+    border: 2.5px dashed var(--mint); border-radius: var(--radius);
+    padding: 32px 16px; text-align: center; cursor: pointer;
+    background: rgba(93,197,181,.04); transition: all .2s; position: relative;
+  }
+  .food-photo-area:hover { background: rgba(93,197,181,.1); }
+  .food-photo-area.has-img { border-style: solid; padding: 0; }
+  #food-preview { width:100%; max-height:220px; object-fit:cover; border-radius: calc(var(--radius) - 4px); display:none; }
+  #food-file-input { display: none; }
+
+  /* calorie budget panel */
+  .cal-budget-panel {
+    background: var(--dark); border-radius: var(--radius); padding: 18px 20px; margin: 16px 0;
+    display: none;
+  }
+  .cal-budget-panel.visible { display: block; }
+  .cbp-title { color: rgba(255,255,255,.7); font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 14px; }
+  .cbp-row { display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center; }
+  .cbp-label { color: rgba(255,255,255,.65); font-size: .82rem; font-weight: 700; }
+  .cbp-val   { color: white; font-size: .95rem; font-weight: 900; }
+  .cbp-val.accent { color: #5DC5B5; font-size: 1.15rem; }
+  .cbp-val.warn   { color: #F5A623; }
+  .cbp-val.danger { color: #F28080; }
+  .cbp-bar-wrap { margin: 14px 0 4px; }
+  .cbp-bar-labels { display: flex; justify-content: space-between; font-size: .72rem; color: rgba(255,255,255,.5); font-weight: 700; margin-bottom: 5px; }
+  .cbp-bar-track { background: rgba(255,255,255,.1); border-radius: 50px; height: 10px; overflow: hidden; }
+  .cbp-bar-fill  { height: 100%; border-radius: 50px; transition: width 1.2s cubic-bezier(.34,1.2,.64,1); }
+  .cbp-meals-row { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .cbp-meal-pill {
+    background: rgba(255,255,255,.1); border-radius: 50px; padding: 5px 12px;
+    font-size: .75rem; color: rgba(255,255,255,.8); font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .cbp-meal-pill .pill-cal { color: #F5A623; }
+
+  /* analysis result */
+  .food-result-box { display: none; margin: 14px 0; }
+  .food-result-box.visible { display: block; }
+  .frb-cal-row { text-align: center; margin-bottom: 14px; }
+  .frb-cal-big { font-size: 3.4rem; font-weight: 900; color: var(--salmon); line-height: 1; }
+  .frb-cal-sub { font-size: .82rem; color: var(--gray); font-weight: 700; margin-top: 2px; }
+  .frb-macros { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px; }
+  .frb-macro { background: var(--bg); border-radius: var(--radius-sm); padding: 12px 8px; text-align: center; }
+  .frb-macro .mv { font-size: 1.15rem; font-weight: 900; color: var(--dark); }
+  .frb-macro .ml { font-size: .72rem; color: var(--gray); font-weight: 700; margin-top: 2px; }
+  .frb-items { border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 14px; }
+  .frb-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: white; border-bottom: 1px solid var(--gray-light); font-size: .85rem; }
+  .frb-item:last-child { border-bottom: none; border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+  .frb-item:first-child { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+  .frb-item-name { font-weight: 700; color: var(--dark); }
+  .frb-item-qty  { color: var(--gray); font-size: .78rem; margin-top: 1px; }
+  .frb-item-cal  { font-weight: 900; color: var(--salmon); font-size: .9rem; }
+  .frb-tip { background: rgba(93,197,181,.09); border-radius: var(--radius-sm); padding: 13px; font-size: .88rem; color: var(--mint-dark); font-weight: 700; line-height: 1.55; }
+
+  .food-spinner { text-align:center; padding: 30px 0; display: none; }
+  .food-spinner .spinner { width:46px; height:46px; border:4px solid var(--gray-light); border-top-color: #FF6B35; border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 12px; }
+  .food-spinner p { color: var(--gray); font-weight: 700; font-size: .9rem; }
   .share-card {
     background: linear-gradient(135deg, var(--mint) 0%, var(--blue) 100%);
     border-radius: var(--radius); padding: 22px; margin-bottom: 18px;
@@ -951,6 +1029,38 @@
       <canvas id="weightChart"></canvas>
     </div>
 
+    <!-- FOOD SCANNER -->
+    <div class="food-scan-card" onclick="openFoodScanner()">
+      <div class="food-scan-top">
+        <div class="icon">📸</div>
+        <div class="text">
+          <h3>Analisar prato com IA</h3>
+          <p>Foto → calorias + saldo do dia</p>
+        </div>
+      </div>
+      <div class="food-budget-strip" id="food-budget-strip">
+        <div class="bs-item">
+          <div class="bs-val" id="bs-total">—</div>
+          <div class="bs-lbl">Meta kcal/dia</div>
+        </div>
+        <div class="bs-divider"></div>
+        <div class="bs-item">
+          <div class="bs-val" id="bs-consumed">0</div>
+          <div class="bs-lbl">Consumido</div>
+        </div>
+        <div class="bs-divider"></div>
+        <div class="bs-item">
+          <div class="bs-val" id="bs-remaining">—</div>
+          <div class="bs-lbl">Disponível</div>
+        </div>
+        <div class="bs-divider"></div>
+        <div class="bs-item">
+          <div class="bs-pct" id="bs-pct" style="background:rgba(93,197,181,.35);color:white;">0%</div>
+          <div class="bs-lbl">do dia</div>
+        </div>
+      </div>
+    </div>
+
     <!-- AI INSIGHT -->
     <div class="ai-card">
       <div class="ai-header">
@@ -1026,7 +1136,127 @@
   </div>
 </div>
 
-<!-- MODAL: CONFIGURAR GOOGLE CLIENT ID -->
+<!-- MODAL: FOOD SCANNER -->
+<div class="modal-overlay" id="modal-food">
+  <div class="modal" style="max-height:92vh;overflow-y:auto;padding-bottom:32px;">
+    <div class="modal-handle"></div>
+    <h3 style="text-align:center;margin-bottom:4px;">📸 Analisar Prato</h3>
+    <p style="text-align:center;color:var(--gray);font-size:.82rem;margin-bottom:18px;">IA identifica alimentos e mostra seu saldo calórico</p>
+
+    <!-- BUDGET PANEL (sempre visível) -->
+    <div class="cal-budget-panel visible" id="cbp-panel">
+      <div class="cbp-title">⚡ Seu plano calórico de hoje</div>
+      <div class="cbp-row">
+        <span class="cbp-label">🎯 Meta diária</span>
+        <span class="cbp-val accent" id="cbp-total">— kcal</span>
+      </div>
+      <div class="cbp-row">
+        <span class="cbp-label">📊 Cálculo</span>
+        <span class="cbp-val" id="cbp-formula" style="font-size:.78rem;color:var(--gray);">—</span>
+      </div>
+      <div class="cbp-row" style="margin-top:4px;">
+        <span class="cbp-label">🍽️ Já consumido hoje</span>
+        <span class="cbp-val warn" id="cbp-consumed">0 kcal</span>
+      </div>
+      <div class="cbp-row">
+        <span class="cbp-label">✅ Ainda pode comer</span>
+        <span class="cbp-val accent" id="cbp-remaining">— kcal</span>
+      </div>
+      <div class="cbp-bar-wrap">
+        <div class="cbp-bar-labels">
+          <span>0</span><span id="cbp-bar-mid"></span><span id="cbp-bar-max"></span>
+        </div>
+        <div class="cbp-bar-track">
+          <div class="cbp-bar-fill" id="cbp-bar-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="cbp-meals-row" id="cbp-meals-row"></div>
+    </div>
+
+    <!-- PHOTO UPLOAD -->
+    <div style="margin-bottom:14px;">
+      <label style="display:block;font-weight:700;color:var(--dark);margin-bottom:8px;font-size:.9rem;">Foto do prato</label>
+      <div class="food-photo-area" id="food-photo-area" onclick="triggerFoodFile()">
+        <input type="file" id="food-file-input" accept="image/*" capture="environment" onchange="handleFoodPhoto(event)">
+        <div id="food-upload-placeholder">
+          <div style="font-size:44px;margin-bottom:8px;">🍽️</div>
+          <div style="font-weight:700;color:var(--gray);font-size:.9rem;">Toque para tirar foto ou escolher da galeria</div>
+          <div style="font-size:.78rem;color:var(--gray);margin-top:4px;">Funciona com pratos, marmitas, lanches, frutas...</div>
+        </div>
+        <img id="food-preview" alt="prato"/>
+      </div>
+    </div>
+
+    <!-- MEAL TYPE -->
+    <div style="margin-bottom:16px;">
+      <label style="display:block;font-weight:700;color:var(--dark);margin-bottom:8px;font-size:.9rem;">Qual refeição?</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="quick-btn meal-type-btn selected" onclick="selectMealType(this,'cafe')">☕ Café</button>
+        <button class="quick-btn meal-type-btn" onclick="selectMealType(this,'almoco')">🍽️ Almoço</button>
+        <button class="quick-btn meal-type-btn" onclick="selectMealType(this,'jantar')">🌙 Jantar</button>
+        <button class="quick-btn meal-type-btn" onclick="selectMealType(this,'lanche')">🥪 Lanche</button>
+      </div>
+    </div>
+
+    <!-- SPINNER -->
+    <div class="food-spinner" id="food-spinner">
+      <div class="spinner"></div>
+      <p>🤖 IA analisando seu prato...</p>
+    </div>
+
+    <!-- RESULT -->
+    <div class="food-result-box" id="food-result-box">
+      <div class="frb-cal-row">
+        <div class="frb-cal-big" id="frb-cal">0</div>
+        <div class="frb-cal-sub">kcal neste prato</div>
+      </div>
+      <div class="frb-macros">
+        <div class="frb-macro"><div class="mv" id="frb-prot">0g</div><div class="ml">Proteína</div></div>
+        <div class="frb-macro"><div class="mv" id="frb-carb">0g</div><div class="ml">Carboidrato</div></div>
+        <div class="frb-macro"><div class="mv" id="frb-fat">0g</div><div class="ml">Gordura</div></div>
+      </div>
+      <div class="frb-items" id="frb-items"></div>
+
+      <!-- UPDATED BUDGET AFTER THIS MEAL -->
+      <div class="cal-budget-panel visible" id="cbp-after" style="margin:0 0 14px;">
+        <div class="cbp-title">📊 Saldo após esta refeição</div>
+        <div class="cbp-row">
+          <span class="cbp-label">Meta do dia</span>
+          <span class="cbp-val" id="after-total">—</span>
+        </div>
+        <div class="cbp-row">
+          <span class="cbp-label">Consumido (com este prato)</span>
+          <span class="cbp-val warn" id="after-consumed">—</span>
+        </div>
+        <div class="cbp-row">
+          <span class="cbp-label">Ainda pode comer</span>
+          <span class="cbp-val" id="after-remaining">—</span>
+        </div>
+        <div class="cbp-bar-wrap">
+          <div class="cbp-bar-labels">
+            <span>0</span><span id="after-bar-mid"></span><span id="after-bar-max"></span>
+          </div>
+          <div class="cbp-bar-track">
+            <div class="cbp-bar-fill" id="after-bar-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <p style="text-align:center;font-size:.85rem;font-weight:800;margin-top:10px;" id="after-msg"></p>
+      </div>
+
+      <div class="frb-tip" id="frb-tip"></div>
+    </div>
+
+    <button class="btn-primary" id="btn-food-analyze" onclick="analyzeFoodPhoto()" style="display:none;background:linear-gradient(135deg,#FF6B35,#F7C948);margin-bottom:10px;">
+      🤖 Analisar com IA
+    </button>
+    <button class="btn-primary" id="btn-food-save" onclick="saveMealCalories()" style="display:none;">
+      ✅ Salvar refeição
+    </button>
+    <button class="btn-secondary" onclick="closeFoodModal()">Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL: CONFIGURAR GOOGLE CLIENT ID --><!-- MODAL: CONFIGURAR GOOGLE CLIENT ID -->
 <div class="modal-overlay" id="modal-google-config">
   <div class="modal">
     <div class="modal-handle"></div>
@@ -1239,6 +1469,15 @@
 </div>
 
 <script>
+// ====== DATE UTILITY (usa fuso local, não UTC) ======
+function localDateStr(date) {
+  const d = date || new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 // ====== STATE ======
 let userData = JSON.parse(localStorage.getItem('vencendoinimigo_user') || 'null');
 let records = JSON.parse(localStorage.getItem('vencendoinimigo_records') || '[]');
@@ -1292,7 +1531,7 @@ function quickLogin() {
       if (Math.random() > 0.3) {
         const d = new Date(today); d.setDate(d.getDate()-i);
         w = +(w - (Math.random()*0.4-0.1)).toFixed(1);
-        records.push({ date: d.toISOString().split('T')[0], weight: w, mood: ['😐','🙂','😄'][Math.floor(Math.random()*3)] });
+        records.push({ date: localDateStr(d), weight: w, mood: ['😐','🙂','😄'][Math.floor(Math.random()*3)] });
       }
     }
     localStorage.setItem('vencendoinimigo_records', JSON.stringify(records));
@@ -1327,7 +1566,7 @@ function finishWizard() {
   const meta = +document.getElementById('inp-meta').value || peso - 5;
   userData = { name: nome, age: idade, gender: genero, initialWeight: peso, weight: peso, height: altura, goal: meta, goalType: selectedGoalType || 'perder', activity: selectedActivity || 'moderado', points: 0, level: 1, joinDate: new Date().toISOString() };
   localStorage.setItem('vencendoinimigo_user', JSON.stringify(userData));
-  records = [{ date: new Date().toISOString().split('T')[0], weight: peso, mood: '🙂' }];
+  records = [{ date: localDateStr(), weight: peso, mood: '🙂' }];
   localStorage.setItem('vencendoinimigo_records', JSON.stringify(records));
   showScreen('app');
   renderApp();
@@ -1346,8 +1585,9 @@ function renderApp() {
   renderAchievements();
   updateStats();
   generateAIInsight();
+  updateDailyBadge();
   // Register card
-  const today = new Date().toISOString().split('T')[0];
+  const today = localDateStr();
   const todayRecord = records.find(r => r.date === today);
   const card = document.getElementById('register-card');
   if (todayRecord) {
@@ -1559,7 +1799,7 @@ function calcStreak(recs) {
     if (diff === 1) { streak++; d = prev; } else break;
   }
   // Only count if today or yesterday
-  const today = new Date().toISOString().split('T')[0];
+  const today = localDateStr();
   const lastDate = sorted[sorted.length-1].date;
   const daysSince = Math.round((new Date(today) - new Date(lastDate)) / 86400000);
   return daysSince <= 1 ? streak : 0;
@@ -1585,7 +1825,7 @@ function selectMood(el, mood) {
 function saveWeight() {
   const w = +document.getElementById('modal-weight').value;
   if (!w || w < 20 || w > 300) { alert('Insira um peso válido!'); return; }
-  const today = new Date().toISOString().split('T')[0];
+  const today = localDateStr();
   const existing = records.findIndex(r => r.date === today);
   let prevWeight = null;
   if (records.length > 0) {
@@ -1709,7 +1949,7 @@ function closeLogout() {
 function doLogout() {
   // Sign out from Google if applicable
   const clientId = getClientId();
-  if (googleUser && clientId) {
+  if (googleUser && clientId && typeof google !== 'undefined' && google.accounts) {
     try { google.accounts.id.revoke(googleUser.email, () => {}); } catch(e) {}
   }
   localStorage.removeItem('vencendoinimigo_user');
@@ -1867,7 +2107,314 @@ function copyShareText() {
   }
 }
 
-// ====== GOOGLE AUTH ======
+// ====== FOOD SCANNER ======
+let foodPhotoBase64 = null;
+let selectedMealType = 'cafe';
+let currentFoodResult = null;
+
+// ── Calorie calculation (Harris-Benedict + TDEE) ──
+function calcDailyCalories() {
+  if (!userData) return 2000;
+  const w   = userData.weight || 70;
+  const h   = userData.height || 170;
+  const age = userData.age    || 30;
+  const sex = userData.gender || '';
+  // BMR
+  const bmr = sex === 'feminino'
+    ? 655.1 + (9.563 * w) + (1.850 * h) - (4.676 * age)
+    : 66.47 + (13.75  * w) + (5.003 * h) - (6.755 * age);
+  // Activity factor
+  const af = { sedentario: 1.2, moderado: 1.55, ativo: 1.725 }[userData.activity] || 1.375;
+  let tdee = Math.round(bmr * af);
+  // Goal adjustment
+  if      (userData.goalType === 'perder') tdee = Math.max(1200, tdee - 500);
+  else if (userData.goalType === 'ganhar') tdee += 300;
+  return tdee;
+}
+
+function calcBudgetBreakdown() {
+  if (!userData) return null;
+  const w   = userData.weight || 70;
+  const h   = userData.height || 170;
+  const age = userData.age    || 30;
+  const sex = userData.gender || '';
+  const bmr = sex === 'feminino'
+    ? Math.round(655.1 + (9.563*w) + (1.850*h) - (4.676*age))
+    : Math.round(66.47 + (13.75*w)  + (5.003*h) - (6.755*age));
+  const afLabel = { sedentario:'sedentário (×1.2)', moderado:'moderado (×1.55)', ativo:'ativo (×1.73)' }[userData.activity] || '×1.375';
+  const af = { sedentario: 1.2, moderado: 1.55, ativo: 1.725 }[userData.activity] || 1.375;
+  const tdee = Math.round(bmr * af);
+  let goal = tdee;
+  let adj  = '';
+  if      (userData.goalType === 'perder') { goal = Math.max(1200, tdee - 500); adj = ' − 500 (deficit)'; }
+  else if (userData.goalType === 'ganhar') { goal = tdee + 300; adj = ' + 300 (superávit)'; }
+  const formula = `BMR ${bmr} × ${afLabel}${adj}`;
+  return { bmr, tdee, goal, formula };
+}
+
+function getTodayMeals() {
+  const meals = JSON.parse(localStorage.getItem('vencendoinimigo_meals') || '{}');
+  return meals[localDateStr()] || [];
+}
+
+function getTodayConsumed() {
+  return getTodayMeals().reduce((s, m) => s + (m.calories || 0), 0);
+}
+
+// ── Update the strip on the home card ──
+function updateDailyBadge() {
+  const goal     = calcDailyCalories();
+  const consumed = getTodayConsumed();
+  const remaining = goal - consumed;
+  const pct = Math.min(100, Math.round(consumed / goal * 100));
+
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('bs-total',     goal.toLocaleString('pt-BR'));
+  set('bs-consumed',  consumed.toLocaleString('pt-BR'));
+  set('bs-remaining', Math.max(0, remaining).toLocaleString('pt-BR'));
+
+  const pctEl = document.getElementById('bs-pct');
+  if (pctEl) {
+    pctEl.textContent = pct + '%';
+    pctEl.style.background = pct < 70 ? 'rgba(93,197,181,.4)' : pct < 90 ? 'rgba(245,166,35,.45)' : 'rgba(242,128,128,.5)';
+  }
+}
+
+// ── Render the always-visible budget panel inside modal ──
+function renderBudgetPanel() {
+  const bd = calcBudgetBreakdown();
+  if (!bd) return;
+  const consumed  = getTodayConsumed();
+  const remaining = bd.goal - consumed;
+  const pct       = Math.min(100, Math.round(consumed / bd.goal * 100));
+  const meals     = getTodayMeals();
+  const mealLabels = { cafe:'☕', almoco:'🍽️', jantar:'🌙', lanche:'🥪' };
+
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('cbp-total',    bd.goal.toLocaleString('pt-BR') + ' kcal');
+  set('cbp-formula',  bd.formula);
+  set('cbp-consumed', consumed.toLocaleString('pt-BR') + ' kcal');
+
+  const remEl = document.getElementById('cbp-remaining');
+  if (remEl) {
+    remEl.textContent = Math.max(0, remaining).toLocaleString('pt-BR') + ' kcal';
+    remEl.className   = 'cbp-val ' + (remaining < 0 ? 'danger' : remaining < 200 ? 'warn' : 'accent');
+  }
+  set('cbp-bar-mid', Math.round(bd.goal / 2).toLocaleString('pt-BR'));
+  set('cbp-bar-max', bd.goal.toLocaleString('pt-BR'));
+
+  const fill = document.getElementById('cbp-bar-fill');
+  if (fill) {
+    fill.style.width = pct + '%';
+    fill.style.background = pct < 70
+      ? 'linear-gradient(90deg,#5DC5B5,#5B8ED6)'
+      : pct < 90 ? 'linear-gradient(90deg,#F5A623,#f5c623)'
+      : 'linear-gradient(90deg,#F28080,#e05c5c)';
+  }
+
+  // Today's meals pills
+  const row = document.getElementById('cbp-meals-row');
+  if (row) {
+    if (!meals.length) {
+      row.innerHTML = '<span style="color:rgba(255,255,255,.4);font-size:.75rem;font-weight:700;">Nenhuma refeição registrada hoje</span>';
+    } else {
+      row.innerHTML = meals.map(m =>
+        `<div class="cbp-meal-pill">${mealLabels[m.type]||'🍴'} <span class="pill-cal">${m.calories} kcal</span></div>`
+      ).join('');
+    }
+  }
+}
+
+// ── Open / close ──
+function openFoodScanner() {
+  foodPhotoBase64 = null;
+  currentFoodResult = null;
+  // Reset UI
+  document.getElementById('food-preview').style.display = 'none';
+  document.getElementById('food-upload-placeholder').style.display = 'block';
+  document.getElementById('food-photo-area').classList.remove('has-img');
+  document.getElementById('food-result-box').classList.remove('visible');
+  document.getElementById('food-spinner').style.display = 'none';
+  document.getElementById('btn-food-analyze').style.display = 'none';
+  document.getElementById('btn-food-save').style.display = 'none';
+  document.getElementById('cbp-after').style.display = 'none';
+  renderBudgetPanel();
+  document.getElementById('modal-food').classList.add('open');
+}
+
+function closeFoodModal() {
+  document.getElementById('modal-food').classList.remove('open');
+  updateDailyBadge();
+}
+
+function triggerFoodFile() { document.getElementById('food-file-input').click(); }
+
+function handleFoodPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    foodPhotoBase64 = ev.target.result.split(',')[1];
+    const preview = document.getElementById('food-preview');
+    preview.src = ev.target.result;
+    preview.style.display = 'block';
+    document.getElementById('food-upload-placeholder').style.display = 'none';
+    document.getElementById('food-photo-area').classList.add('has-img');
+    document.getElementById('food-result-box').classList.remove('visible');
+    document.getElementById('btn-food-save').style.display = 'none';
+    document.getElementById('btn-food-analyze').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function selectMealType(el, type) {
+  document.querySelectorAll('.meal-type-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMealType = type;
+}
+
+// ── Analyze ──
+async function analyzeFoodPhoto() {
+  if (!foodPhotoBase64) { showNotif('📸 Tire ou escolha uma foto primeiro!'); return; }
+  document.getElementById('btn-food-analyze').style.display = 'none';
+  document.getElementById('food-result-box').classList.remove('visible');
+  document.getElementById('food-spinner').style.display = 'block';
+
+  const bd = calcBudgetBreakdown();
+  const consumed = getTodayConsumed();
+  const mealLabels = { cafe:'café da manhã', almoco:'almoço', jantar:'jantar', lanche:'lanche' };
+
+  const prompt = `Você é nutricionista especialista em análise visual de alimentos.
+
+Analise a foto deste prato de ${mealLabels[selectedMealType]} e retorne SOMENTE JSON válido, sem markdown:
+
+{
+  "items": [
+    {"name": "Nome do alimento", "quantity": "100g", "calories": 150, "protein_g": 8, "carbs_g": 20, "fat_g": 4}
+  ],
+  "total_calories": 230,
+  "protein_g": 18,
+  "carbs_g": 22,
+  "fat_g": 8,
+  "tip": "Dica nutricional prática e motivadora de 1-2 frases"
+}
+
+Regras:
+- Identifique TODOS os alimentos visíveis
+- Estime porções realistas pelo tamanho visual
+- Calcule calorias com precisão usando tabela TACO/IBGE
+- Responda APENAS o JSON`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 900,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: foodPhotoBase64 } },
+          { type: 'text', text: prompt }
+        ]}]
+      })
+    });
+    const data = await response.json();
+    const raw  = data.content?.[0]?.text || '{}';
+    currentFoodResult = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    showFoodResult(currentFoodResult, bd, consumed);
+  } catch(e) {
+    document.getElementById('food-spinner').style.display = 'none';
+    document.getElementById('btn-food-analyze').style.display = 'block';
+    showNotif('❌ Erro ao analisar. Tente novamente.');
+  }
+}
+
+function showFoodResult(result, bd, consumed) {
+  document.getElementById('food-spinner').style.display = 'none';
+
+  const cal = result.total_calories || 0;
+  document.getElementById('frb-cal').textContent  = cal.toLocaleString('pt-BR');
+  document.getElementById('frb-prot').textContent = (result.protein_g || 0) + 'g';
+  document.getElementById('frb-carb').textContent = (result.carbs_g  || 0) + 'g';
+  document.getElementById('frb-fat').textContent  = (result.fat_g    || 0) + 'g';
+
+  // Items list
+  document.getElementById('frb-items').innerHTML = (result.items || []).map(item =>
+    `<div class="frb-item">
+      <div><div class="frb-item-name">${item.name}</div><div class="frb-item-qty">${item.quantity}</div></div>
+      <div class="frb-item-cal">${item.calories} kcal</div>
+    </div>`
+  ).join('');
+
+  // Updated budget after this meal
+  const newConsumed = consumed + cal;
+  const goal        = bd ? bd.goal : calcDailyCalories();
+  const remaining   = goal - newConsumed;
+  const pct         = Math.min(100, Math.round(newConsumed / goal * 100));
+
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('after-total',    goal.toLocaleString('pt-BR') + ' kcal');
+  set('after-consumed', newConsumed.toLocaleString('pt-BR') + ' kcal');
+  set('after-bar-mid',  Math.round(goal / 2).toLocaleString('pt-BR'));
+  set('after-bar-max',  goal.toLocaleString('pt-BR'));
+
+  const remEl = document.getElementById('after-remaining');
+  if (remEl) {
+    remEl.textContent = Math.abs(remaining).toLocaleString('pt-BR') + (remaining < 0 ? ' kcal acima' : ' kcal disponíveis');
+    remEl.className   = 'cbp-val ' + (remaining < 0 ? 'danger' : remaining < 300 ? 'warn' : 'accent');
+  }
+
+  const afterFill = document.getElementById('after-bar-fill');
+  if (afterFill) {
+    afterFill.style.width = pct + '%';
+    afterFill.style.background = pct < 70
+      ? 'linear-gradient(90deg,#5DC5B5,#5B8ED6)'
+      : pct < 95 ? 'linear-gradient(90deg,#F5A623,#f5c623)'
+      : 'linear-gradient(90deg,#F28080,#e05c5c)';
+  }
+
+  const msg = document.getElementById('after-msg');
+  if (msg) {
+    if (remaining < 0) {
+      msg.textContent = `⚠️ Limite ultrapassado em ${Math.abs(remaining).toLocaleString('pt-BR')} kcal hoje`;
+      msg.style.color = 'var(--salmon)';
+    } else if (remaining < 200) {
+      msg.textContent = `⚠️ Só mais ${remaining} kcal — prefira algo leve!`;
+      msg.style.color = '#F5A623';
+    } else {
+      msg.textContent = `✅ Você ainda tem ${remaining.toLocaleString('pt-BR')} kcal para hoje!`;
+      msg.style.color = '#5DC5B5';
+    }
+  }
+
+  document.getElementById('cbp-after').style.display = 'block';
+  document.getElementById('frb-tip').textContent = '💡 ' + (result.tip || '');
+  document.getElementById('food-result-box').classList.add('visible');
+  document.getElementById('btn-food-save').style.display = 'block';
+}
+
+function saveMealCalories() {
+  if (!currentFoodResult) return;
+  const today = localDateStr();
+  const meals  = JSON.parse(localStorage.getItem('vencendoinimigo_meals') || '{}');
+  if (!meals[today]) meals[today] = [];
+  meals[today].push({
+    type:     selectedMealType,
+    calories: currentFoodResult.total_calories || 0,
+    items:    currentFoodResult.items || [],
+    time:     new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })
+  });
+  localStorage.setItem('vencendoinimigo_meals', JSON.stringify(meals));
+  closeFoodModal();
+  showNotif(`✅ ${currentFoodResult.total_calories} kcal salvas! Saldo atualizado.`);
+  confetti();
+}
+
+document.getElementById('modal-food').addEventListener('click', function(e) {
+  if (e.target === this) closeFoodModal();
+});
+
+// ====== GOOGLE AUTH ======// ====== GOOGLE AUTH ======
 const GOOGLE_CLIENT_KEY = 'vencendoinimigo_google_client_id';
 // Client ID pré-configurado
 const GOOGLE_CLIENT_ID_DEFAULT = '73699392954-pj5msojj8kqp3lijq8epsret417g256i.apps.googleusercontent.com';
@@ -1879,23 +2426,50 @@ function getClientId() {
 
 function loginWithGoogle() {
   const clientId = getClientId();
-  // Client ID já configurado — inicializa GSI direto
-  google.accounts.id.initialize({
-    client_id: clientId,
-    callback: handleGoogleCredential,
-    auto_select: false,
-    cancel_on_tap_outside: true,
-  });
-  google.accounts.id.prompt((notification) => {
-    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-      // Fallback: renderiza botão invisível e força popup
-      const tmp = document.createElement('div');
-      tmp.style.display = 'none';
-      document.body.appendChild(tmp);
-      google.accounts.id.renderButton(tmp, { theme: 'outline', size: 'large' });
-      tmp.querySelector('div[role=button]')?.click();
-    }
-  });
+  const btn = document.getElementById('btn-google-login');
+
+  // Se GSI já carregou, usa direto
+  if (typeof google !== 'undefined' && google.accounts) {
+    _initAndPromptGoogle(clientId);
+    return;
+  }
+
+  // Senão, carrega o script on-demand e aguarda
+  if (btn) { btn.disabled = true; btn.style.opacity = '.7'; }
+  const script = document.createElement('script');
+  script.src = 'https://accounts.google.com/gsi/client';
+  script.onload = () => {
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+    _initAndPromptGoogle(clientId);
+  };
+  script.onerror = () => {
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+    showNotif('❌ Falha ao carregar Google. Verifique sua internet.');
+  };
+  document.head.appendChild(script);
+}
+
+function _initAndPromptGoogle(clientId) {
+  try {
+    google.accounts.id.initialize({
+      client_id: clientId,
+      callback: handleGoogleCredential,
+      auto_select: false,
+      cancel_on_tap_outside: true,
+    });
+    google.accounts.id.prompt((notification) => {
+      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+        // Fallback: renderiza botão invisível e força popup
+        const tmp = document.createElement('div');
+        tmp.style.cssText = 'position:absolute;opacity:0;pointer-events:none;';
+        document.body.appendChild(tmp);
+        google.accounts.id.renderButton(tmp, { theme: 'outline', size: 'large' });
+        setTimeout(() => { tmp.querySelector('div[role=button]')?.click(); }, 300);
+      }
+    });
+  } catch(e) {
+    showNotif('❌ Erro ao iniciar login Google: ' + e.message);
+  }
 }
 
 function handleGoogleCredential(response) {
@@ -1944,7 +2518,7 @@ function finishGoogleSetup() {
   };
   const userKey = 'vencendoinimigo_user_' + googleUser.sub;
   const recKey = 'vencendoinimigo_records_' + googleUser.sub;
-  records = [{ date: new Date().toISOString().split('T')[0], weight: peso, mood: '🙂' }];
+  records = [{ date: localDateStr(), weight: peso, mood: '🙂' }];
   localStorage.setItem(userKey, JSON.stringify(userData));
   localStorage.setItem(recKey, JSON.stringify(records));
   // Also set generic keys for compatibility
